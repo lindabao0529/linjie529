@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 仿小红书消息 message.html-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>消息｜仿小红书</title>
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="message.css">
+    <style>
+        .iconfont {
+            font-family: "iconfont" !important;
+            font-size: 24px;
+            color: #777;
+            font-style: normal;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lj_tab_item.active .iconfont {
+            color: #ff2442;
+        }
+        .icon-jiahao{
+            font-size:34px;
+            color:#ff2442;
+        }
+        .lj_tab_item{
+            cursor: pointer;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+        }
+        /* 右上角图标样式，深色页面白色 */
+        .right-box .iconfont{
+            font-size:22px;
+            color:#ffffff;
+            cursor:pointer;
+        }
+        .right-box span{
+            font-size:22px;
+            color:#ffffff;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <!--顶部标题-->
+    <div class="msg-header">
+        <div class="title">消息</div>
+        <div class="right-box">
+            <!--搜索字体图标，点击跳转到搜索页-->
+            <i class="iconfont icon-sousuo" onclick="location.href='search.html'"></i>
+            <span>+</span>
+        </div>
+    </div>
+
+    <!--上方三个功能模块-->
+    <div class="msg-top-func">
+        <div class="msg-func-item">
+            <div class="msg-func-icon">❤️</div>
+            <div class="msg-func-text">赞和收藏</div>
+        </div>
+        <div class="msg-func-item">
+            <div class="msg-func-icon">👤</div>
+            <div class="msg-func-text">新增关注</div>
+        </div>
+        <div class="msg-func-item">
+            <div class="msg-func-icon">💬</div>
+            <div class="msg-func-text">评论和@</div>
+        </div>
+    </div>
+
+    <!--消息列表-->
+    <div class="msg-list">
+        <div class="msg-item">
+            <div class="msg-avatar">💬</div>
+            <div class="msg-content">
+                <div class="msg-name">活动消息</div>
+                <div class="msg-desc">户外包挂限量发放中，发笔记免费领！</div>
+            </div>
+            <div class="msg-time">09-26</div>
+        </div>
+        <div class="msg-item">
+            <div class="msg-avatar">🔔</div>
+            <div class="msg-content">
+                <div class="msg-name">系统消息</div>
+                <div class="msg-desc">快来跟我们聊聊购物吧</div>
+            </div>
+            <div class="msg-time">06-23</div>
+        </div>
+    </div>
+
+    <!--底部导航（消息页高亮）-->
+    <nav class="lj_tabbar">
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shouye"></i>
+            <span>首页</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shiji"></i>
+            <span>市集</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-jiahao"></i>
+        </div>
+        <div class="lj_tab_item active">
+            <i class="iconfont icon-xiaoxi-01"></i>
+            <span>消息</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-wo"></i>
+            <span>我</span>
+        </div>
+    </nav>
+
+<script>
+    const tabItems = document.querySelectorAll('.lj_tabbar .lj_tab_item');
+    tabItems.forEach((item, idx) => {
+        item.onclick = function () {
+            tabItems.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            if (idx === 0) location.href = "index.html";
+            if (idx === 1) location.href = "shiji.html";
+            if (idx === 3) location.href = "message.html";
+            if (idx === 4) location.href = "mine.html";
+        }
+    })
+</script>
+</body>
+</html>

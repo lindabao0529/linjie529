@@ -1,0 +1,335 @@
+/*
+学号：24001010529 姓名：林洁
+lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
+*/
+.lj_pub_body {
+    background: #f7f7f7;
+    padding-bottom: 132px;
+}
+
+/* ===== 顶部栏 ===== */
+.lj_pub_header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 48px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.lj_pub_back {
+    font-size: 26px;
+    line-height: 1;
+    color: #333;
+    cursor: pointer;
+}
+.lj_pub_title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #222;
+}
+.lj_pub_save {
+    font-size: 13px;
+    color: #999;
+    cursor: pointer;
+}
+.lj_pub_save:active {
+    color: #ff2442;
+}
+
+/* ===== 主体 ===== */
+.lj_pub_main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 10px 12px 0;
+}
+.lj_pub_card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+
+/* ===== 上传区 ===== */
+.lj_pub_upload {
+    position: relative;
+    width: 100%;
+    min-height: 180px;
+    border: 1px dashed #e0e0e0;
+    border-radius: 10px;
+    background: #fafafa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color .2s, background .2s;
+}
+.lj_pub_upload:hover,
+.lj_pub_upload.lj_drag {
+    border-color: #ff2442;
+    background: #fff5f6;
+}
+.lj_pub_tip {
+    text-align: center;
+    color: #999;
+}
+.lj_pub_tip .iconfont {
+    font-size: 34px;
+    color: #ff2442;
+}
+.lj_pub_tip p {
+    font-size: 14px;
+    color: #333;
+    margin: 6px 0 4px;
+}
+.lj_pub_tip span {
+    font-size: 12px;
+    color: #aaa;
+}
+.lj_pub_preview {
+    position: relative;
+    width: 100%;
+}
+.lj_pub_preview img {
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+.lj_pub_change {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #fff;
+    background: rgba(0, 0, 0, .45);
+    border-radius: 12px;
+}
+
+/* ===== AI 按钮 ===== */
+.lj_pub_ai_btn {
+    width: 100%;
+    margin-top: 12px;
+    height: 42px;
+    border-radius: 21px;
+    background: linear-gradient(90deg, #ff2442, #ff6b81);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity .2s, transform .1s;
+}
+.lj_pub_ai_btn:active {
+    transform: scale(.985);
+}
+.lj_pub_ai_btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+.lj_pub_ai_icon {
+    font-size: 15px;
+}
+.lj_pub_ai_hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #aaa;
+    text-align: center;
+}
+
+/* ===== 表单 ===== */
+.lj_pub_label {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    margin: 12px 0 6px;
+}
+.lj_pub_card > .lj_pub_label:first-child {
+    margin-top: 0;
+}
+.lj_pub_input,
+.lj_pub_textarea,
+.lj_pub_select {
+    width: 100%;
+    background: #f7f7f7;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #333;
+    font-family: inherit;
+    border: 1px solid transparent;
+    transition: border-color .2s, background .2s;
+}
+.lj_pub_input:focus,
+.lj_pub_textarea:focus,
+.lj_pub_select:focus {
+    outline: none;
+    background: #fff;
+    border-color: #ffd0d6;
+}
+.lj_pub_textarea {
+    min-height: 110px;
+    line-height: 1.7;
+    resize: vertical;
+}
+.lj_pub_count {
+    text-align: right;
+    font-size: 11px;
+    color: #bbb;
+    margin-top: 4px;
+}
+
+/* ===== 标签 ===== */
+.lj_pub_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.lj_pub_tags:empty::after {
+    content: "还没有标签，AI 生成或手动添加";
+    font-size: 12px;
+    color: #bbb;
+}
+.lj_pub_tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: #ff2442;
+    background: #fff1f3;
+    border-radius: 14px;
+}
+.lj_pub_tag i {
+    font-style: normal;
+    cursor: pointer;
+    color: #ff9aa8;
+}
+.lj_pub_tag i:hover {
+    color: #ff2442;
+}
+.lj_pub_tag_add .lj_pub_tag_input {
+    padding: 8px 10px;
+    font-size: 13px;
+}
+
+/* ===== OCR ===== */
+.lj_pub_ocr_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.lj_pub_ocr_head .lj_pub_label {
+    margin: 0;
+}
+.lj_pub_copy {
+    font-size: 12px;
+    color: #ff2442;
+    background: #fff1f3;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+.lj_pub_ocr_text {
+    margin-top: 8px;
+    min-height: 70px;
+    font-size: 13px;
+    color: #555;
+    background: #fafafa;
+}
+
+/* ===== 状态提示 ===== */
+.lj_pub_status {
+    font-size: 12px;
+    color: #999;
+    text-align: center;
+    min-height: 18px;
+    margin: 4px 0 12px;
+    line-height: 1.6;
+}
+.lj_pub_status.lj_err {
+    color: #ff2442;
+}
+
+/* ===== 底部发布条 ===== */
+.lj_pub_bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 62px;
+    z-index: 30;
+    padding: 8px 12px;
+    background: #fff;
+    border-top: 1px solid #f0f0f0;
+}
+.lj_pub_submit {
+    width: 100%;
+    max-width: 480px;
+    display: block;
+    margin: 0 auto;
+    height: 42px;
+    border-radius: 21px;
+    background: #ff2442;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+}
+.lj_pub_submit:disabled {
+    background: #ffb3bd;
+    cursor: not-allowed;
+}
+
+/* 底部导航在发布页也保留，加号高亮 */
+.lj_pub_tabbar {
+    position: fixed;
+    bottom: 0;
+    z-index: 31;
+}
+.lj_pub_tab_jia {
+    font-size: 32px;
+    color: #ff2442;
+}
+
+/* ===== 轻提示 ===== */
+.lj_pub_toast {
+    position: fixed;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%) scale(.9);
+    max-width: 70%;
+    padding: 10px 16px;
+    background: rgba(0, 0, 0, .75);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.5;
+    border-radius: 8px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 99;
+}
+.lj_pub_toast.lj_show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* ===== 小屏适配 ===== */
+@media (max-width: 375px) {
+    .lj_pub_main {
+        padding: 8px 8px 0;
+    }
+    .lj_pub_card {
+        padding: 12px;
+    }
+    .lj_pub_upload {
+        min-height: 150px;
+    }
+}

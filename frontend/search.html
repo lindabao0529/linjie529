@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索｜仿小红书</title>
+    <!--引入本地字体图标，和其他页面统一-->
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="search.css">
+    <style>
+        .iconfont {
+            font-family: "iconfont" !important;
+            font-size: 24px;
+            color: #777;
+            font-style: normal;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lj_tab_item.active .iconfont {
+            color: #ff2442;
+        }
+        /* 底部导航栏配色：与index.html统一的黑底 */
+        .lj_tabbar{
+            background:#000;
+            border-top:1px solid #222;
+        }
+        /* 加号：与index.html统一的红色字体图标 */
+        .icon-jiahao{
+            font-size:34px;
+            color:#ff2442;
+        }
+        .lj_tab_item.active{
+            color:#ffffff;
+        }
+        .lj_tab_item{
+            cursor: pointer;
+        }
+        /* 返回按钮手型 */
+        .back-btn{
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<!--顶部搜索栏区域-->
+<div class="search-header">
+    <!-- 点击返回首页 index.html -->
+    <span class="back-btn" onclick="location.href='index.html'">&lt;</span>
+    <div class="search-input-wrap">
+        <input type="text" placeholder="2027教资考试报名时间" value="2027教资考试报名时间">
+        <span class="search-camera">📷</span>
+    </div>
+    <span class="search-text-btn">搜索</span>
+</div>
+
+<!--猜你想搜-->
+<div class="guess-wrap">
+    <div class="guess-title">猜你想搜</div>
+    <div class="guess-grid">
+        <div class="guess-item">2027教资考试报名时间</div>
+        <div class="guess-item">小米18新爆料 <span class="hot-tag">热</span></div>
+        <div class="guess-item">ipad11买256g价格</div>
+        <div class="guess-item">教资结构化面试真题</div>
+        <div class="guess-item">英语四级速成攻略</div>
+        <div class="guess-item">四级必备备考攻略</div>
+    </div>
+    <div class="guess-right">
+        <span class="refresh">⟳</span>
+        <span class="more">⋯</span>
+    </div>
+</div>
+
+<!--小红书热点榜单-->
+<div class="hot-wrap">
+    <div class="hot-title">
+        <span class="fire">🔥</span>小红书热点
+    </div>
+    <div class="hot-list">
+        <div class="hot-item">
+            <span class="hot-num num1">1</span>
+            <span class="hot-text">用万能旅行拍照姿势美美出片</span>
+            <span class="hot-tag">热</span>
+            <span class="hot-view">947.5万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num num2">2</span>
+            <span class="hot-text">耗时三年拍下古诗词里的中国</span>
+            <span class="hot-tag">热</span>
+            <span class="hot-view">934.8万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num num3">3</span>
+            <span class="hot-text">我拍到了海鸥雨</span>
+            <span class="hot-view">903.2万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">4</span>
+            <span class="hot-text">超日常美食教程速来get</span>
+            <span class="hot-view">886万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">5</span>
+            <span class="hot-text">定格这一刻的日照金山</span>
+            <span class="hot-view">871.1万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">6</span>
+            <span class="hot-text">你可以永远相信赛里木湖的美景</span>
+            <span class="hot-tag">热</span>
+            <span class="hot-view">783.1万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">7</span>
+            <span class="hot-text">拼豆上也可以作画了</span>
+            <span class="hot-tag">热</span>
+            <span class="hot-view">749.8万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">8</span>
+            <span class="hot-text">我的家庭旅行更像是打副本</span>
+            <span class="hot-view">737.1万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">9</span>
+            <span class="hot-text">原来古诗词里的河南真的存在</span>
+            <span class="hot-tag">热</span>
+            <span class="hot-view">727.8万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">10</span>
+            <span class="hot-text">蒸出了奶香爆米花馒头</span>
+            <span class="hot-tag">热</span>
+            <span class="hot-view">716.2万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">11</span>
+            <span class="hot-text">这可能是江西最低估的一座山</span>
+            <span class="hot-view">703万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">12</span>
+            <span class="hot-text">海边日落赴一场温柔约会</span>
+            <span class="hot-tag">热</span>
+            <span class="hot-view">689.4万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">13</span>
+            <span class="hot-text">拼豆也能当火漆印章玩</span>
+            <span class="hot-view">241.7万</span>
+        </div>
+        <div class="hot-item">
+            <span class="hot-num">14</span>
+            <span class="hot-text">我创造了新型遛狗法</span>
+            <span class="hot-tag">热</span>
+            <span class="hot-view">231.8万</span>
+        </div>
+    </div>
+</div>
+
+<!--底部导航（搜索页无active高亮）-->
+<nav class="lj_tabbar">
+    <div class="lj_tab_item">
+        <i class="iconfont icon-shouye"></i>
+        <span>首页</span>
+    </div>
+    <div class="lj_tab_item">
+        <i class="iconfont icon-shiji"></i>
+        <span>市集</span>
+    </div>
+    <div class="lj_tab_item">
+        <i class="iconfont icon-jiahao"></i>
+    </div>
+    <div class="lj_tab_item">
+        <i class="iconfont icon-xiaoxi-01"></i>
+        <span>消息</span>
+    </div>
+    <div class="lj_tab_item">
+        <i class="iconfont icon-wo"></i>
+        <span>我</span>
+    </div>
+</nav>
+
+<script>
+    //底部导航跳转逻辑，和其他页面完全统一
+    const tabItems = document.querySelectorAll('.lj_tabbar .lj_tab_item');
+    tabItems.forEach((item, idx) => {
+        item.onclick = function () {
+            tabItems.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            if (idx === 0) location.href = "index.html";
+            if (idx === 1) location.href = "shiji.html";
+            if (idx === 3) location.href = "message.html";
+            if (idx === 4) location.href = "mine.html";
+        }
+    })
+</script>
+</body>
+</html>

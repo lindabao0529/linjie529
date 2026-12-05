@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 仿小红书 发布笔记页 publish.html（AI 帮写笔记 + OCR）-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布笔记｜仿小红书</title>
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_publish.css">
+</head>
+<body class="lj_pub_body">
+
+    <!-- 顶部栏 -->
+    <header class="lj_pub_header">
+        <span class="lj_pub_back" id="lj_pub_back">‹</span>
+        <h1 class="lj_pub_title">发布笔记</h1>
+        <span class="lj_pub_save" id="lj_pub_save">存草稿</span>
+    </header>
+
+    <main class="lj_pub_main">
+
+        <!-- 1. 图片上传 -->
+        <section class="lj_pub_card">
+            <div class="lj_pub_upload" id="lj_pub_upload">
+                <input type="file" id="lj_pub_file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+                <div class="lj_pub_tip" id="lj_pub_tip">
+                    <i class="iconfont icon-jiahao"></i>
+                    <p>点击上传图片</p>
+                    <span>支持 jpg / png / webp / gif，最大 8MB</span>
+                </div>
+                <div class="lj_pub_preview" id="lj_pub_preview" hidden>
+                    <img id="lj_pub_img" alt="笔记图片预览">
+                    <span class="lj_pub_change" id="lj_pub_change">换一张</span>
+                </div>
+            </div>
+
+            <button class="lj_pub_ai_btn" id="lj_pub_ai_btn" type="button">
+                <span class="lj_pub_ai_icon">✨</span>
+                <span id="lj_pub_ai_text">AI 帮写文案</span>
+            </button>
+            <p class="lj_pub_ai_hint">上传图片后点击，自动生成标题、正文、话题标签，并识别图中文字</p>
+        </section>
+
+        <!-- 2. 文案表单 -->
+        <section class="lj_pub_card">
+            <label class="lj_pub_label" for="lj_pub_title_input">标题</label>
+            <input class="lj_pub_input" id="lj_pub_title_input" type="text" maxlength="40" placeholder="给笔记起个标题（AI 会自动填）">
+            <div class="lj_pub_count"><span id="lj_pub_title_num">0</span>/40</div>
+
+            <label class="lj_pub_label" for="lj_pub_content_input">正文</label>
+            <textarea class="lj_pub_textarea" id="lj_pub_content_input" maxlength="800" placeholder="分享你的使用体验（AI 会自动填）"></textarea>
+            <div class="lj_pub_count"><span id="lj_pub_content_num">0</span>/800</div>
+
+            <label class="lj_pub_label">话题标签</label>
+            <div class="lj_pub_tags" id="lj_pub_tags"></div>
+            <div class="lj_pub_tag_add">
+                <input class="lj_pub_input lj_pub_tag_input" id="lj_pub_tag_input" type="text" maxlength="16" placeholder="输入标签后回车添加，如 校园好物">
+            </div>
+
+            <label class="lj_pub_label" for="lj_pub_category">分类</label>
+            <select class="lj_pub_select" id="lj_pub_category">
+                <option value="其他">其他</option>
+                <option value="美妆">美妆</option>
+                <option value="穿搭">穿搭</option>
+                <option value="美食">美食</option>
+                <option value="旅行">旅行</option>
+                <option value="家居">家居</option>
+                <option value="数码">数码</option>
+                <option value="校园">校园</option>
+                <option value="母婴">母婴</option>
+                <option value="健身">健身</option>
+            </select>
+        </section>
+
+        <!-- 3. OCR 结果（附带能力） -->
+        <section class="lj_pub_card lj_pub_ocr" id="lj_pub_ocr_card" hidden>
+            <div class="lj_pub_ocr_head">
+                <span class="lj_pub_label">图中文字（OCR）</span>
+                <button class="lj_pub_copy" id="lj_pub_copy" type="button">复制到正文</button>
+            </div>
+            <textarea class="lj_pub_textarea lj_pub_ocr_text" id="lj_pub_ocr_text" readonly placeholder="图中没有识别到文字"></textarea>
+        </section>
+
+        <!-- 4. AI 提示信息 -->
+        <p class="lj_pub_status" id="lj_pub_status"></p>
+    </main>
+
+    <!-- 底部发布条 -->
+    <div class="lj_pub_bottom">
+        <button class="lj_pub_submit" id="lj_pub_submit" type="button">发布</button>
+    </div>
+
+    <!-- 底部导航（与其他页面统一） -->
+    <nav class="lj_tabbar lj_pub_tabbar">
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shouye"></i>
+            <span>首页</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shiji"></i>
+            <span>市集</span>
+        </div>
+        <div class="lj_tab_item active">
+            <i class="iconfont icon-jiahao lj_pub_tab_jia"></i>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-xiaoxi-01"></i>
+            <span>消息</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-wo"></i>
+            <span>我</span>
+        </div>
+    </nav>
+
+    <!-- 轻提示 -->
+    <div class="lj_pub_toast" id="lj_pub_toast"></div>
+
+    <script src="lj_publish.js"></script>
+</body>
+</html>

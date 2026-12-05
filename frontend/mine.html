@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 mine.html 个人中心页面-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的｜仿小红书</title>
+    <!--切换成本地字体图标，和其他页面统一-->
+    <link rel="stylesheet" href="./font/iconfont.css">
+
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_mine.css">
+
+    <style>
+        .iconfont {
+            font-family: "iconfont" !important;
+            font-size: 24px;
+            color: #777;
+            font-style: normal;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lj_tab_item.active .iconfont {
+            color: #ff2442;
+        }
+        /* 加号：与index.html统一的红色字体图标 */
+        .icon-jiahao{
+            font-size:34px;
+            color:#ff2442;
+        }
+        .lj_tab_item.active{
+            color:#ffffff;
+        }
+        .lj_tab_item{
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="lj_mine_header">
+        <div class="lj_header_bg"></div>
+        <div class="lj_mine_topnav">
+            <span class="lj_menu">☰</span>
+            <div class="lj_top_right">
+                <button class="lj_setbg_btn">设置背景</button>
+                <span class="lj_share">⤢</span>
+            </div>
+        </div>
+        <div class="lj_mine_avatar">
+            <img src="./img/avatar_mine.jpg" alt="个人头像">
+            <span class="lj_plus_icon">+</span>
+        </div>
+        <div class="lj_mine_info">
+            <h2 class="lj_mine_name">林大宝😈</h2>
+            <p class="lj_mine_id">小红书号：1151746144 <span>品</span></p>
+            <p class="lj_mine_desc">点击这里，填写简介</p>
+        </div>
+        <div class="lj_mine_gender">♀</div>
+        <div class="lj_mine_data">
+            <div class="data-item">
+                <p class="num">1</p>
+                <p class="txt">关注</p>
+            </div>
+            <div class="data-item">
+                <p class="num">2</p>
+                <p class="txt">粉丝</p>
+            </div>
+            <div class="data-item">
+                <p class="num">0</p>
+                <p class="txt">获赞与收藏</p>
+            </div>
+            <div class="lj_mine_btn_group">
+                <button class="lj_edit_btn">编辑资料</button>
+                <button class="lj_setting_btn">⚙</button>
+            </div>
+        </div>
+        <div class="lj_mine_func">
+            <div class="func-card">
+                <span class="func-icon">⚡</span>
+                <div>
+                    <p>创作灵感</p>
+                    <p class="func-sub">学创作找灵感</p>
+                </div>
+            </div>
+            <div class="func-card">
+                <span class="func-icon">🕒</span>
+                <div>
+                    <p>浏览记录</p>
+                    <p class="func-sub">看过的笔记</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="lj_mine_tab">
+        <span class="tab-item active">笔记</span>
+        <span class="tab-item">收藏</span>
+        <span class="tab-item">🔒 赞过</span>
+        <span class="tab-search">🔍</span>
+    </div>
+    <div class="lj_mine_count">
+        <span>公开 0</span>
+        <span>🔒 私密 0</span>
+        <span>合集 0</span>
+    </div>
+    <main class="lj_mine_content">
+        <div class="empty-box">
+            <div class="empty-img">🖼️</div>
+            <p>看看你相册里舍不得删的图</p>
+            <button class="lj_publish_btn" onclick="goPublish()">去发布</button>
+        </div>
+    </main>
+
+    <!--mine页面active在【我】，svg全部换成i字体图标 -->
+    <nav class="lj_tabbar">
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shouye"></i>
+            <span>首页</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shiji"></i>
+            <span>市集</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-jiahao"></i>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-xiaoxi-01"></i>
+            <span>消息</span>
+        </div>
+        <div class="lj_tab_item active">
+            <i class="iconfont icon-wo"></i>
+            <span>我</span>
+        </div>
+    </nav>
+
+<script>
+    function goPublish(){
+        location.href="publish.html";
+    }
+    const tabItems = document.querySelectorAll(".lj_mine_tab .tab-item");
+    tabItems.forEach(item=>{
+        item.onclick = function(){
+            tabItems.forEach(i=>i.classList.remove("active"));
+            this.classList.add("active");
+        }
+    })
+    //底部导航跳转，和index、search统一
+    const bottomTab = document.querySelectorAll('.lj_tab_item');
+    bottomTab.forEach((item,idx)=>{
+        item.onclick = function(){
+            bottomTab.forEach(i=>i.classList.remove('active'));
+            this.classList.add('active');
+            if(idx===0) location.href="index.html";
+            if(idx===1) location.href="shiji.html";
+            if(idx===3) location.href="message.html";
+            if(idx===4) location.href="mine.html";
+        }
+    })
+</script>
+</body>
+</html>

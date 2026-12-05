@@ -1,0 +1,259 @@
+/*头部父容器*/
+.lj_mine_header{
+    position: relative;
+    overflow:hidden;
+    padding: 10px 16px 20px;
+}
+/*背景图层*/
+.lj_header_bg{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background-image: url("./img/header_bg.jpg");
+    background-size: cover;
+    background-position:center;
+    background-repeat: no-repeat;
+    filter: brightness(0.45);
+    z-index:0;
+}
+/*顶部导航栏*/
+.lj_mine_topnav{
+    position: relative;
+    z-index:2;
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    padding:8px 0 16px;
+    color:#fff;
+}
+.lj_menu{
+    font-size:22px;
+}
+.lj_top_right{
+    display:flex;
+    gap:14px;
+    align-items:center;
+}
+.lj_setbg_btn{
+    background:rgba(255,255,255,0.2);
+    color:#fff;
+    border:none;
+    border-radius:16px;
+    padding:4px 12px;
+    font-size:14px;
+}
+.lj_share{
+    font-size:22px;
+}
+/*所有子元素上浮*/
+.lj_mine_avatar,
+.lj_mine_info,
+.lj_mine_gender,
+.lj_mine_data,
+.lj_mine_func{
+    position:relative;
+    z-index:1;
+}
+
+/*头像区域 横向布局，头像左，名字靠右（和图二一致）*/
+.lj_mine_avatar{
+    float:left;
+    width:120px;
+    position:relative;
+}
+.lj_mine_avatar img{
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    object-fit:cover;
+}
+.lj_plus_icon{
+    position:absolute;
+    right:5px;
+    bottom:5px;
+    width:30px;
+    height:30px;
+    background:#ffd100;
+    border-radius:50%;
+    text-align:center;
+    line-height:30px;
+    font-weight:bold;
+}
+.lj_mine_info{
+    margin-left:120px;
+    color:#fff;
+}
+.lj_mine_name{
+    font-size:28px;
+    margin:0;
+}
+.lj_mine_id{
+    opacity:0.85;
+    margin:4px 0;
+}
+.lj_mine_desc{
+    margin:4px 0;
+}
+.lj_mine_gender{
+    color:#fff;
+    background:rgba(255,255,255,0.2);
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    text-align:center;
+    line-height:32px;
+    margin:8px 0;
+}
+
+/*关注粉丝获赞行*/
+.lj_mine_data{
+    display:flex;
+    align-items:center;
+    gap:24px;
+    color:#fff;
+    margin:16px 0;
+}
+.data-item .num{
+    font-size:24px;
+    margin:0;
+}
+.data-item .txt{
+    opacity:0.8;
+    margin:0;
+}
+.lj_mine_btn_group{
+    display:flex;
+    gap:12px;
+    margin-left:16px;
+}
+.lj_edit_btn{
+    background:rgba(255,255,255,0.2);
+    color:#fff;
+    border:1px solid rgba(255,255,255,0.35);
+    border-radius:20px;
+    padding:6px 20px;
+}
+.lj_setting_btn{
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.2);
+    color:#fff;
+    border:none;
+}
+
+/*功能卡片 创作灵感+浏览记录*/
+.lj_mine_func{
+    display:flex;
+    gap:12px;
+    margin-top:16px;
+}
+.func-card{
+    flex:1;
+    background:rgba(255,255,255,0.15);
+    border-radius:12px;
+    padding:14px;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+.func-icon{
+    font-size:22px;
+}
+.func-sub{
+    opacity:0.7;
+    font-size:13px;
+    margin:2px 0 0;
+}
+
+/*笔记切换tab*/
+.lj_mine_tab{
+    display:flex;
+    align-items:center;
+    padding:12px 16px;
+    background:#111;
+    color:#fff;
+    gap:32px;
+}
+.tab-item{
+    font-size:16px;
+    color:#aaa;
+}
+.tab-item.active{
+    color:#fff;
+    position:relative;
+}
+.tab-item.active::after{
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:-6px;
+    width:100%;
+    height:2px;
+    background:#fff;
+}
+.tab-search{
+    margin-left:auto;
+    font-size:20px;
+}
+.lj_mine_count{
+    display:flex;
+    gap:20px;
+    padding:0 16px 12px;
+    background:#111;
+    color:#aaa;
+    font-size:14px;
+}
+/*底部导航栏 与index.html统一：黑底灰字，选中红色*/
+.lj_tabbar{
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding:8px 0;
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    background:#000;
+    border-top:1px solid #222;
+    z-index:99;
+}
+.lj_tab_item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    font-size:12px;
+    color:#777;
+}
+.lj_tab_item.active{
+    color:#ffffff;
+}
+
+/*空白作品区域*/
+.lj_mine_content{
+    background:#000;
+    min-height:60vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#aaa;
+}
+.empty-box{
+    text-align:center;
+}
+.empty-img{
+    font-size:80px;
+    opacity:0.3;
+}
+.lj_publish_btn{
+    margin-top:16px;
+    background:transparent;
+    color:#fff;
+    border:1px solid #aaa;
+    border-radius:24px;
+    padding:8px 32px;
+    font-size:16px;
+}

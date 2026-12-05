@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 仿小红书首页 index.html-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页｜仿小红书</title>
+    <!--本地字体图标-->
+    <link rel="stylesheet" href="./font/iconfont.css">
+
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_index.css">
+
+    <style>
+        .iconfont {
+            font-family: "iconfont" !important;
+            font-size: 24px;
+            color: #777;
+            font-style: normal;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lj_tab_item.active .iconfont {
+            color: #ff2442;
+        }
+        /* 修正：加号真实类名 icon-jiahao */
+        .icon-jiahao{
+            font-size:34px;
+            color:#ff2442;
+        }
+        /* 搜索图标大小 */
+        .icon-sousuo{
+            font-size:22px;
+            color:#333;
+            cursor:pointer;
+        }
+        /* 给底部导航加上鼠标手型，提示可以点击 */
+        .lj_tab_item{
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header class="lj_header">
+        <div class="lj_header_left">
+            <span class="lj_header_menu">☰</span>
+        </div>
+        <div class="lj_header_tab">
+            <span>关注</span>
+            <span class="active">发现</span>
+            <span>大连</span>
+        </div>
+        <div class="lj_header_right">
+            <!-- 搜索字体图标，点击跳转到search.html -->
+            <i class="iconfont icon-sousuo" onclick="location.href='search.html'"></i>
+        </div>
+    </header>
+
+    <div class="lj_category_tab">
+        <span class="active">推荐</span>
+        <span>视频</span>
+        <span>直播</span>
+        <span>短剧</span>
+        <span>旅行</span>
+        <span>彩妆</span>
+    </div>
+
+    <main class="lj_card_wrap" id="lj_card_wrap"></main>
+
+    <!--底部导航，类名全部修正完成-->
+    <nav class="lj_tabbar">
+        <div class="lj_tab_item active">
+            <i class="iconfont icon-shouye"></i>
+            <span>首页</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shiji"></i>
+            <span>市集</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-jiahao"></i>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-xiaoxi-01"></i>
+            <span>消息</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-wo"></i>
+            <span>我</span>
+        </div>
+    </nav>
+
+<script>
+    const mockData = [
+        {
+            id:1,
+            title:"每天打开ipad跟选妃一样",
+            img:"./img/note1.jpg",
+            author:"木木",
+            avatar:"./img/avatar1.jpg",
+            likeNum:"917"
+        },
+        {
+            id:2,
+            title:"难怪大家都不注销校园卡。。。",
+            img:"./img/note2.jpg",
+            author:"怪我太天真",
+            avatar:"./img/avatar2.jpg",
+            likeNum:"980"
+        },
+        {
+            id:3,
+            title:"泡泡玛特招聘岗位",
+            img:"./img/note3.jpg",
+            author:"小米求职",
+            avatar:"./img/avatar3.jpg",
+            likeNum:"201"
+        },
+        {
+            id:4,
+            title:"🔥做的好喜欢这次的美甲",
+            img:"./img/note4.jpg",
+            author:"满一玛玛",
+            avatar:"./img/avatar_mine.jpg",
+            likeNum:"1547"
+        },
+    ];
+    function renderCard(list){
+        const wrap = document.getElementById("lj_card_wrap");
+        wrap.innerHTML = "";
+        list.forEach(item=>{
+            wrap.innerHTML += `
+                <div class="lj_card">
+                    <div class="lj_card_img">
+                        <img src="${item.img}" alt="${item.title}" onerror="this.style.opacity='0.2'">
+                    </div>
+                    <p class="lj_card_title">${item.title}</p>
+                    <div class="lj_card_bottom">
+                        <div class="lj_card_user">
+                            <img src="${item.avatar}" alt="头像">
+                            <span>${item.author}</span>
+                        </div>
+                        <div class="lj_card_like">♡ ${item.likeNum}</div>
+                    </div>
+                </div>
+            `
+        })
+    }
+    // 优先从后端接口加载笔记（含 AI 发布的）；后端未启动时回退到内置数据
+    const LJ_API = location.protocol === 'file:' ? 'http://localhost:8325' : '';
+    console.log('发起请求：GET ' + (LJ_API || '') + '/api/lj_notes');
+    fetch(LJ_API + '/api/lj_notes')
+        .then(r => r.json())
+        .then(res => {
+            console.log('笔记列表接口返回：', res);
+            if (res.code === 0 && res.data && res.data.list && res.data.list.length) {
+                renderCard(res.data.list);
+            } else {
+                renderCard(mockData);
+            }
+        })
+        .catch(err => {
+            console.error('笔记列表接口失败，使用内置数据：', err);
+            renderCard(mockData);
+        });
+
+    // ==========底部导航【唯一一套跳转代码，无冲突】==========
+    const tabItems = document.querySelectorAll('.lj_tabbar .lj_tab_item');
+    tabItems.forEach((item, idx) => {
+        item.onclick = function () {
+            // 清除全部active，给当前点击加上active
+            tabItems.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            // 页面跳转
+            if (idx === 0) location.href = "index.html";
+            if (idx === 1) location.href = "shiji.html";   //市集
+            if (idx === 2) location.href = "publish.html"; //发布（AI 帮写笔记）
+            if (idx === 3) location.href = "message.html";//消息
+            if (idx === 4) location.href = "mine.html";    //我的
+        }
+    })
+</script>
+</body>
+</html>

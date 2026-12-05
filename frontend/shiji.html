@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 仿小红书市集 shiji.html-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>市集｜仿小红书</title>
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="shiji.css">
+    <style>
+        .iconfont {
+            font-family: "iconfont" !important;
+            font-size: 24px;
+            color: #777;
+            font-style: normal;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lj_tab_item.active .iconfont {
+            color: #ff2442;
+        }
+        .icon-jiahao{
+            font-size:34px;
+            color:#ff2442;
+        }
+        .lj_tab_item{
+            cursor: pointer;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+        }
+    </style>
+</head>
+<body>
+    <!--顶部搜索-->
+    <div class="shiji-header">
+        <div class="search-box">
+            <span class="search-cam">📷</span>
+            <input type="text" placeholder="适合女生的车">
+        </div>
+        <span class="search-btn">搜索</span>
+    </div>
+    <!--顶部标签-->
+    <div class="tab-wrap">
+        <span class="active">推荐</span>
+        <span>年度</span>
+        <span>iPhone Duo</span>
+        <span>穿搭</span>
+        <span>运动</span>
+        <span>食饮</span>
+    </div>
+    <!--第一排功能入口-->
+    <div class="func-row1">
+        <div class="func-item">
+            <div class="icon">🍌</div>
+            <span>直播广场</span>
+        </div>
+        <div class="func-item">
+            <div class="icon">🔮</div>
+            <span>星光夜市</span>
+        </div>
+        <div class="func-item">
+            <div class="icon">🏪</div>
+            <span>美妙商店</span>
+        </div>
+        <div class="func-item">
+            <div class="icon">📦</div>
+            <span>好货市场</span>
+        </div>
+        <div class="func-item">
+            <div class="icon">🧾</div>
+            <span>宠粉清单</span>
+        </div>
+    </div>
+    <!--第二排功能入口-->
+    <div class="func-row2">
+        <div class="func-item">
+            <div class="icon">📋</div>
+            <span>我的订单</span>
+        </div>
+        <div class="func-item">
+            <div class="icon">🛒</div>
+            <span>购物车</span>
+        </div>
+        <div class="func-item tag-red">
+            <div class="icon">🎫</div>
+            <span>优惠券</span>
+        </div>
+        <div class="func-item">
+            <div class="icon">💬</div>
+            <span>客服消息</span>
+        </div>
+        <div class="func-item">
+            <div class="icon">⏰</div>
+            <span>商品足迹</span>
+        </div>
+    </div>
+    <!--商品卡片区域-->
+    <div class="goods-wrap">
+        <div class="goods-card">
+            <img class="goods-img" src="./img/tableware.jpg" alt="餐具盲盒">
+            <div class="goods-info">
+                <div class="goods-price">券后 ¥8.9 <span style="font-size:12px;color:#aaa">已售1万+</span></div>
+                <div class="goods-desc">9r💰一箱📦被问爆了的餐具盲盒</div>
+                <div class="goods-bottom">
+                    <span>奶橘日记本</span>
+                    <span>❤️ 428</span>
+                </div>
+            </div>
+        </div>
+        <div class="goods-card">
+            <img class="goods-img" src="./img/lashes.jpg" alt="假睫毛">
+            <div class="goods-info">
+                <div class="goods-price">券后 ¥7.9 <span style="font-size:12px;color:#aaa">已售3.9万+</span></div>
+                <div class="goods-desc">韩系人生假睫毛！怎么这么好看！！</div>
+                <div class="goods-bottom">
+                    <span>月亮小饼干🌙</span>
+                    <span>❤️ 5720</span>
+                </div>
+            </div>
+        </div>
+        <div class="goods-card">
+            <img class="goods-img" src="./img/perfume.jpg" alt="海盐菠萝香">
+            <div class="goods-info">
+                <div class="goods-price">券后 ¥xx</div>
+                <div class="goods-desc">海盐菠萝 鲜甜果香调</div>
+                <div class="goods-bottom">
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+        <div class="goods-card">
+            <img class="goods-img" src="./img/eyeshadow.jpg" alt="眼影盘">
+            <div class="goods-info">
+                <div class="goods-price">券后 ¥xx</div>
+                <div class="goods-desc">韩女爱用！卧蚕消肿神盘</div>
+                <div class="goods-bottom">
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--底部导航，市集页active-->
+    <nav class="lj_tabbar">
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shouye"></i>
+            <span>首页</span>
+        </div>
+        <div class="lj_tab_item active">
+            <i class="iconfont icon-shiji"></i>
+            <span>市集</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-jiahao"></i>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-xiaoxi-01"></i>
+            <span>消息</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-wo"></i>
+            <span>我</span>
+        </div>
+    </nav>
+
+<script>
+    const tabItems = document.querySelectorAll('.lj_tabbar .lj_tab_item');
+    tabItems.forEach((item, idx) => {
+        item.onclick = function () {
+            tabItems.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            if (idx === 0) location.href = "index.html";
+            if (idx === 1) location.href = "shiji.html";
+            if (idx === 3) location.href = "message.html";
+            if (idx === 4) location.href = "mine.html";
+        }
+    })
+</script>
+</body>
+</html>
