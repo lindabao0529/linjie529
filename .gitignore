@@ -24,3 +24,5 @@ backend/data/ai_log.jsonl
 # 本地运行输出
 backend/*.log
 *.log
+
+backend/data/_trash/
