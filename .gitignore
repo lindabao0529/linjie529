@@ -18,3 +18,5 @@ Thumbs.db
 .screenshots/
 .trae-html-share-packages/
 .uploads/
+# 运行日志
+backend/data/ai_log.jsonl
