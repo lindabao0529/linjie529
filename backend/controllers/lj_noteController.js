@@ -7,15 +7,13 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { lj_vision, lj_extract_json } = require('../utils/lj_aiClient');
+const { lj_run } = require('../utils/lj_pipeline');
+const { LJ_CATEGORIES } = require('../prompts/lj_note_prompt');
 const lj_db = require('../utils/lj_db');
 
 // ===== 上传目录 =====
 const LJ_UPLOAD_DIR = path.join(__dirname, '..', 'data', 'uploads');
 fs.mkdirSync(LJ_UPLOAD_DIR, { recursive: true });
-
-// 允许的分类
-const LJ_CATEGORIES = ['美妆', '穿搭', '美食', '旅行', '家居', '数码', '校园', '母婴', '健身', '其他'];
 
 // 演示用点赞数：前 4 条与原种子数据一致，其余按 id 确定性生成
 const LJ_LIKE_SEED = { 1: '917', 2: '980', 3: '201', 4: '1547' };
@@ -72,114 +70,42 @@ function lj_row_to_note(lj_row) {
 }
 
 /**
- * 函数名：lj_build_prompt
- * 功能：构造发送给视觉模型的中文提示词，明确角色、字段、约束与兜底规则
- */
-function lj_build_prompt() {
-  return [
-    '你是小红书图文笔记的文案助手。请根据用户上传的图片，写一条可以直接发布的笔记草稿。',
-    '',
-    '只输出一个 JSON 对象，不要输出任何解释文字，不要使用 markdown 代码块，不要加注释。',
-    '',
-    'JSON 结构如下（字段名不可修改、不可增删）：',
-    '{"title":"","content":"","tags":[],"category":"","objects":[],"ocr_text":"","confidence":0,"need_review":false}',
-    '',
-    '各字段要求：',
-    '1. title：12~20 个字，第一人称或带情绪，最多 1 个 emoji，结尾不加句号；',
-    '2. content：80~150 字，口语化，分 2~3 句，最多 4 个 emoji；只写画面里真实看得到的细节，不得编造价格、品牌、地点、人物关系；',
-    '3. tags：5 个标签，每个以 # 开头，紧扣画面内容，不要使用 #日常、#生活 这类泛标签；',
-    '4. category：只能从 [' + LJ_CATEGORIES.join('、') + '] 中选一个；',
-    '5. objects：画面中 1~5 个主要物品，名词，不要成句；',
-    '6. ocr_text：把画面中出现的所有文字原样转写出来（菜单、价签、字幕、包装、截图文字都算），换行用 \\n；画面没有文字就输出空字符串，不要描述、不要翻译、不要补全；',
-    '7. confidence：0~1 的小数，表示你对这条文案的把握；',
-    '8. need_review：画面信息太少、写不出有效文案，或 ocr_text 与内容明显矛盾时置为 true，否则 false。'
-  ].join('\n');
-}
-
-/**
- * 函数名：lj_normalize
- * 功能：对模型返回的 JSON 做字段校验与类型归一化，
- *       非法值全部兜底，保证前端拿到的结构永远可用
- */
-function lj_normalize(lj_raw) {
-  const lj_title = typeof lj_raw.title === 'string' ? lj_raw.title.trim().slice(0, 40) : '';
-  const lj_content = typeof lj_raw.content === 'string' ? lj_raw.content.trim().slice(0, 1200) : '';
-
-  // 标签：补 # 前缀、去空、去重、最多 8 个
-  let lj_tags = Array.isArray(lj_raw.tags) ? lj_raw.tags : [];
-  lj_tags = lj_tags
-    .filter(function (t) { return typeof t === 'string' && t.trim(); })
-    .map(function (t) { return t.trim().replace(/^#*/, '#'); })
-    .filter(function (t, i, arr) { return arr.indexOf(t) === i; })
-    .slice(0, 8);
-
-  const lj_category = LJ_CATEGORIES.indexOf(lj_raw.category) > -1 ? lj_raw.category : '其他';
-
-  let lj_objects = Array.isArray(lj_raw.objects) ? lj_raw.objects : [];
-  lj_objects = lj_objects
-    .filter(function (o) { return typeof o === 'string' && o.trim(); })
-    .map(function (o) { return o.trim(); })
-    .slice(0, 8);
-
-  const lj_ocr = typeof lj_raw.ocr_text === 'string' ? lj_raw.ocr_text.trim().slice(0, 800) : '';
-
-  let lj_confidence = Number(lj_raw.confidence);
-  if (!isFinite(lj_confidence) || lj_confidence < 0 || lj_confidence > 1) lj_confidence = 0;
-
-  const lj_need_review = lj_raw.need_review === true || lj_confidence < 0.5 || !lj_title;
-
-  return {
-    title: lj_title || '未命名笔记',
-    content: lj_content,
-    tags: lj_tags.length ? lj_tags : ['#记录'],
-    category: lj_category,
-    objects: lj_objects,
-    ocr_text: lj_ocr,
-    confidence: Math.round(lj_confidence * 100) / 100,
-    need_review: lj_need_review
-  };
-}
-
-/**
  * 接口：POST /api/lj_note_generate（multipart/form-data，字段 lj_image）
- * 功能：接收图片，调用视觉模型生成笔记文案，返回结构化 JSON
+ * 功能：接收图片，交给结构化生成管线（提示词 → 模型 → 解析 → 校验 → 重试 → 兜底），
+ *       响应结构见 backend/lj_schema.md
  */
 exports.lj_generate = async (req, res) => {
   try {
     if (!req.file) return res.json({ code: 1, msg: '请先选择一张图片', data: null });
 
-    const lj_mime = req.file.mimetype || 'image/jpeg';
-    const lj_data_uri = 'data:' + lj_mime + ';base64,' + req.file.buffer.toString('base64');
+    const lj_out = await lj_run(req.file.buffer, req.file.mimetype, {
+      label: req.file.originalname || 'image',
+      verbose: true
+    });
 
-    // 控制台留证：图片以占位符代替，避免 base64 刷屏
-    console.log('===== 发送给视觉模型的提示词 =====');
-    console.log('模型：' + (process.env.LLM_MODEL || 'Qwen/Qwen3-VL-8B-Instruct'));
-    console.log('图片：' + (req.file.originalname || 'image') + '，' + Math.round(req.file.size / 1024) + ' KB（base64 已省略）');
-    console.log(lj_build_prompt());
-
-    let lj_parsed = null;
-    let lj_model = '';
-    let lj_last_err = null;
-
-    // 最多两次：第一次温度 0.3，解析失败则用 0.1 重试一次
-    for (let lj_round = 1; lj_round <= 2 && !lj_parsed; lj_round++) {
-      try {
-        const lj_out = await lj_vision(lj_data_uri, lj_build_prompt(), lj_round === 1 ? 0.3 : 0.1);
-        lj_model = lj_out.model;
-        console.log('===== 模型返回的原始内容 =====');
-        console.log(lj_out.text);
-        lj_parsed = lj_normalize(lj_extract_json(lj_out.text));
-      } catch (lj_err) {
-        lj_last_err = lj_err;
-        console.error('第 ' + lj_round + ' 次生成/解析失败：' + lj_err.message);
-      }
+    if (lj_out.degraded) {
+      // 两次均失败：仍返回 code=0 保证前端可填表，但数据为兜底对象并标记需人工复核
+      return res.json({
+        code: 0,
+        msg: '已降级返回（' + (lj_out.errors[0] ? lj_out.errors[0].message : '模型输出未通过校验') + '）',
+        data: Object.assign({}, lj_out.data, {
+          model: lj_out.model,
+          degraded: true,
+          retries: lj_out.rounds - 1,
+          errors: lj_out.errors.slice(0, 5)
+        })
+      });
     }
 
-    if (!lj_parsed) {
-      return res.json({ code: 1, msg: 'AI 生成失败：' + (lj_last_err ? lj_last_err.message : '未知错误'), data: null });
-    }
-
-    res.json({ code: 0, msg: '生成成功', data: Object.assign(lj_parsed, { model: lj_model }) });
+    res.json({
+      code: 0,
+      msg: lj_out.rounds > 1 ? '生成成功（已重试）' : '生成成功',
+      data: Object.assign({}, lj_out.data, {
+        model: lj_out.model,
+        degraded: false,
+        retries: lj_out.rounds - 1
+      })
+    });
   } catch (lj_err) {
     console.error('生成笔记失败：', lj_err.message);
     res.json({ code: 1, msg: '生成失败：' + lj_err.message, data: null });

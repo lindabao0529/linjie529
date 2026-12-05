@@ -68,3 +68,13 @@ ocr_text 原样转写画面中的文字、没有则空字符串；confidence 0~1
 - Chrome、Edge 各跑一遍，另测 375px 与 1440px 视口自适应。
 
 完成后输出：改动文件清单、启动命令、数据库初始化命令、每项验收的自测结果。
+
+---
+
+时间：2026-12-05 21:40 | 大模型：Qwen/Qwen3-VL-8B-Instruct（开发助手：Claude）
+提示词全文：
+按 Harness Engineering 规范把结构、校验、评测补成可验收的样子：新建 lj_schema.md 定义字段类型/约束/兜底值；把提示词抽到 prompts/lj_note_prompt.js，按角色/任务/输入/约束/输出格式/示例五段组织，补两条 few-shot；新建 lj_validator.js 做严格校验（不隐式转换），失败把错误清单回灌提示词并降温重试一次，两次失败返回兜底对象；新增 lj_pipeline.js 统一管线并写 data/ai_log.jsonl；新增 test/cases.json 十条用例与 scripts/lj_eval.js 输出一次通过率/重试率/兜底率；补 scripts/lj_validator_test.js 单元测试；更新 yuan_interface.md 与 README。
+
+实测结果（2026-12-05）：
+- 校验器单元测试 10 条全部通过，confidence 字符串、category 越界、tags 缺 #、need_review 字符串、缺字段、title 过短、objects 混入数字、confidence 超界、顶层非对象均被拦截；
+- 10 条图片用例全量评测：一次通过 10/10，重试 0，兜底 0，平均耗时 9.3s，报告见 backend/test/last-report.md。

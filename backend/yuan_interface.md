@@ -2,7 +2,7 @@
 
 > 由 lj_interface.md 内容迁入并补全（路径 / 方法 / 请求参数 / 成功与失败响应示例）。
 > 学号：24001010529　姓名：林洁
-> 后端启动：`cd backend && npm i && node server.js`，端口 **8325**，
+> 后端启动：`cd backend && npm i && node server.js`，端口 **8529**，
 > 同时用 express.static 托管 frontend 目录的前端页面，/uploads 托管用户上传图片。
 > 统一响应格式：`{ "code": 0, "msg": "提示信息", "data": ... }`，code=0 成功，非 0 失败。
 > 数据层已迁移到 MySQL 8.0（库 xhs_llm），见 yuan_database.md。
@@ -19,7 +19,7 @@
 |---|---|---|---|
 | lj_image | file | 是 | 笔记配图，jpg/jpeg/png/webp/gif，单文件 ≤8MB |
 
-示例（curl）：`curl -X POST http://localhost:8325/api/lj_note_generate -F "lj_image=@note1.jpg"`
+示例（curl）：`curl -X POST http://localhost:8529/api/lj_note_generate -F "lj_image=@note1.jpg"`
 
 ### 成功响应（HTTP 200，code=0）
 ```json
@@ -61,7 +61,7 @@
 - HTTP 方法：GET
 - 请求参数：无
 
-示例（curl）：`curl http://localhost:8325/api/lj_notes`
+示例（curl）：`curl http://localhost:8529/api/lj_notes`
 
 ### 成功响应（HTTP 200，code=0）
 ```json
@@ -118,7 +118,7 @@
 | lj_ocr | string | 否 | 识别到的图中文字，≤800 字 |
 
 示例（curl）：
-`curl -X POST http://localhost:8325/api/lj_notes -F "lj_image=@note1.jpg" -F "lj_title=测试标题" -F "lj_tags=[\"#测试\"]" -F "lj_category=其他"`
+`curl -X POST http://localhost:8529/api/lj_notes -F "lj_image=@note1.jpg" -F "lj_title=测试标题" -F "lj_tags=[\"#测试\"]" -F "lj_category=其他"`
 
 ### 成功响应（HTTP 200，code=0）
 ```json
@@ -161,4 +161,42 @@
   `.env` 与 `node_modules` 已在 .gitignore 中排除；
 - app.js 拦截：任何以 /backend 开头或路径含 .env 的请求直接返回 403。
 
-| 修改时间：2026-12-05（迁入 lj_interface.md，端口 8530→8325，数据层改 MySQL）
+| 修改时间：2026-12-05（迁入 lj_interface.md，端口 8530→8529，数据层改 MySQL）
+
+---
+
+## 5. 结构化输出契约（Harness Engineering，2026-12-05 新增）
+
+字段定义、类型、取值范围与兜底值统一以 `backend/lj_schema.md` 为准，本文不再重复维护；
+本节只记录接口行为的变化。
+
+### 5.1 生成接口行为链
+1. 提示词由 `backend/prompts/lj_note_prompt.js` 生成（角色 / 任务 / 输入说明 / 约束 / 输出格式 / 2 条少样本示例）；
+2. 模型温度固定 0.2，`max_tokens` 1024；
+3. 后端解析 JSON 后交给 `backend/utils/lj_validator.js` 严格校验：类型不符直接判失败，不做隐式转换；
+4. 校验失败则把错误清单拼进提示词、温度降到 0.1 重试一次；
+5. 两次仍失败 → 返回兜底对象，`code` 仍为 0，`msg` 为「已降级返回（原因）」，`data.degraded=true`、`need_review=true`。
+
+### 5.2 响应字段（成功）
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| code | number | 0 成功 |
+| msg | string | 生成成功 / 生成成功（已重试） / 已降级返回（原因） |
+| data.model | string | 实际调用的模型 |
+| data.degraded | boolean | 是否为兜底降级结果 |
+| data.retries | number | 重试次数，0 表示一次通过 |
+| data.errors | array | 仅在降级时出现，最多 5 条校验错误 |
+
+### 5.3 日志
+每次生成追加一条 `backend/data/ai_log.jsonl`：时间、图片名、模型、轮次、是否降级、耗时、错误数、错误明细、标题、置信度。
+
+### 5.4 评测命令
+```bash
+cd backend
+node scripts/lj_eval.js --out        # 全部 10 条用例，报告写入 test/last-report.md
+node scripts/lj_eval.js --limit 3    # 只跑前 3 条
+node scripts/lj_validator_test.js    # 校验器单元测试，不消耗模型额度
+```
+
+| 修改时间：2026-12-05（结构化输出契约、校验器、评测脚本落地）

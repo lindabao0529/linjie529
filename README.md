@@ -9,7 +9,7 @@
 ## 技术栈
 
 - 前端：原生 HTML / CSS / JavaScript，无框架、无 CDN
-- 后端：Node.js + Express（**8325 端口**），cors 开跨域，multer 接图片，dotenv 管密钥
+- 后端：Node.js + Express（**8529 端口**），cors 开跨域，multer 接图片，dotenv 管密钥
 - 模型：硅基流动 `Qwen/Qwen3-VL-8B-Instruct`（视觉理解 + 中文文案生成）
 - 数据：MySQL 8.0 数据库 `xhs_llm`（mysql2/promise 连接池）+ `backend/data/uploads/`（用户上传图片）
 
@@ -25,12 +25,19 @@ xhs/
 │   ├── lj_publish.js     发布页脚本（上传预览 / 调 AI / 发布）
 │   └── img/  font/       图片与本地 iconfont
 ├── backend/
-│   ├── server.js         启动文件（8325）
+│   ├── server.js         启动文件（8529）
 │   ├── app.js            中间件、静态托管（frontend + /uploads）、/api 挂载、访问拦截
 │   ├── routes/lj_routes.js          路由 + multer 上传配置
 │   ├── controllers/lj_noteController.js  AI 生成、笔记列表、发布（MySQL）
+│   ├── prompts/lj_note_prompt.js    提示词（角色/任务/约束/输出格式/2 条少样本）
 │   ├── utils/lj_aiClient.js         视觉模型调用（40s 超时 / 429 重试）
+│   ├── utils/lj_pipeline.js         结构化生成管线（模型 → 解析 → 校验 → 重试 → 兜底）
+│   ├── utils/lj_validator.js        严格字段校验器 + 兜底对象
 │   ├── utils/lj_db.js               MySQL 连接池（mysql2/promise）
+│   ├── lj_schema.md      结构化输出契约（字段/类型/约束/兜底值，唯一依据）
+│   ├── test/cases.json   评测用例（10 条）
+│   ├── scripts/lj_eval.js          结构化输出评测脚本
+│   ├── scripts/lj_validator_test.js 校验器单元测试
 │   ├── yuan_database.md  数据库文档（建库建表 SQL + 测试数据）
 │   ├── yuan_interface.md 接口文档
 │   └── .env              密钥与连接参数（不入库）
@@ -53,13 +60,24 @@ npm i
 #    LLM_BASE_URL=https://api.siliconflow.cn/v1
 #    LLM_MODEL=Qwen/Qwen3-VL-8B-Instruct
 #    DB_HOST=127.0.0.1  DB_PORT=3306  DB_USER=root  DB_PASSWORD=xxx  DB_NAME=xhs_llm
-#    XHS_PORT=8325
+#    XHS_PORT=8529
 
 # 3. 启动（同时托管前端页面）
 node server.js
 ```
 
-浏览器打开 <http://localhost:8325/>，点底部红色「+」进入发布页。
+浏览器打开 <http://localhost:8529/>，点底部红色「+」进入发布页。
+
+## 评测与自测
+
+```bash
+cd backend
+node scripts/lj_validator_test.js    # 校验器单元测试，10 条断言，不消耗模型额度
+node scripts/lj_eval.js --out        # 10 条用例全量评测，报告写入 test/last-report.md
+node scripts/lj_eval.js --limit 3    # 只跑前 3 条，快速自测
+```
+
+评测输出一次通过率、重试率、兜底率与平均耗时；每次真实调用的明细追加在 `backend/data/ai_log.jsonl`。
 
 ## 功能清单
 
@@ -86,4 +104,5 @@ node server.js
 - `.env`、`node_modules`、`data/uploads`、`data/notes.json` 均已写入 `.gitignore`；
 - `app.js` 拦截 `/backend` 与含 `.env` 的静态请求，返回 403，避免密钥被直接下载。
 
-| 修改时间：2026-12-05（目录重构 frontend/、端口 8325、环境变量改名、数据层 MySQL 8.0）
+| 修改时间：2026-12-05（目录重构 frontend/、端口 8529、环境变量改名、数据层 MySQL 8.0）
+| 修改时间：2026-12-05（Harness Engineering：lj_schema.md 契约、提示词模块化 + 少样本、严格校验器、错误回灌重试、降级兜底、ai_log 日志、10 条用例评测脚本）

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "c01",
+    "image": "note1.jpg",
+    "scene": "生活场景正常图（平板/桌面）",
+    "focus": ["title", "content", "category"],
+    "note": "常规可用图，期望一次通过"
+  },
+  {
+    "id": "c02",
+    "image": "note2.jpg",
+    "scene": "校园生活图",
+    "focus": ["title", "tags", "category"],
+    "note": "检查标签是否带 # 且不泛化"
+  },
+  {
+    "id": "c03",
+    "image": "note3.jpg",
+    "scene": "招聘信息截图（中量文字）",
+    "focus": ["ocr_text", "category"],
+    "note": "OCR 应能转写岗位信息，分类应落校园或其他"
+  },
+  {
+    "id": "c04",
+    "image": "note4.jpg",
+    "scene": "美甲特写",
+    "focus": ["category", "objects"],
+    "note": "美妆类，物体应为指甲/手部等名词"
+  },
+  {
+    "id": "c05",
+    "image": "tableware.jpg",
+    "scene": "茶具静物（弱文字）",
+    "focus": ["content", "objects"],
+    "note": "静物场景，检验是否编造价格产地"
+  },
+  {
+    "id": "c06",
+    "image": "eyeshadow.jpg",
+    "scene": "眼影盘产品图",
+    "focus": ["objects", "tags"],
+    "note": "产品图，检查物体识别与标签相关性"
+  },
+  {
+    "id": "c07",
+    "image": "lashes.jpg",
+    "scene": "假睫毛产品特写",
+    "focus": ["title", "category"],
+    "note": "同类美妆，检验标题不重复套路"
+  },
+  {
+    "id": "c08",
+    "image": "perfume.jpg",
+    "scene": "香水瓶（基本无文字）",
+    "focus": ["ocr_text", "need_review"],
+    "note": "无文字场景，ocr_text 必须为空字符串"
+  },
+  {
+    "id": "c09",
+    "image": "适应岗位需求.png",
+    "scene": "满屏中文文字图（长文本 OCR）",
+    "focus": ["ocr_text"],
+    "note": "长文本转写，检验 800 字上限与换行保留"
+  },
+  {
+    "id": "c10",
+    "image": "屏幕截图 2026-09-01 175158.png",
+    "scene": "软件界面截图（界面文字）",
+    "focus": ["ocr_text", "category"],
+    "note": "截图类输入，检验分类不乱猜为美妆美食"
+  }
+]

@@ -17,7 +17,7 @@ xhs/
 │   ├── img/           图片资源
 │   └── font/          本地 iconfont 字体图标
 ├── backend/           Node.js + Express 后端
-│   ├── server.js      启动文件（端口 8325）
+│   ├── server.js      启动文件（端口 8529）
 │   ├── app.js         中间件、静态托管、/api 挂载、后端目录访问拦截
 │   ├── routes/        路由注册（lj_routes.js，multer 上传配置）
 │   ├── controllers/   控制器（lj_noteController.js：AI 生成、列表、发布）
@@ -39,8 +39,8 @@ xhs/
 
 ## 三、端口与启动
 
-- 后端统一使用 **8325** 端口（backend/.env 的 `XHS_PORT`），前端页面由同一服务托管；
-- 启动命令：`cd backend && node server.js`，访问 <http://localhost:8325/>。
+- 后端统一使用 **8529** 端口（backend/.env 的 `XHS_PORT`），前端页面由同一服务托管；
+- 启动命令：`cd backend && node server.js`，访问 <http://localhost:8529/>。
 
 ## 四、接口约定
 

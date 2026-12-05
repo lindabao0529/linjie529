@@ -9,7 +9,7 @@ lj_publish.js 发布笔记页脚本：图片上传预览、AI 帮写笔记、OCR
     'use strict';
 
     // 直接双击打开 html 时走本地服务地址，由服务托管时用相对路径
-    var LJ_API = window.location.protocol === 'file:' ? 'http://localhost:8325' : '';
+    var LJ_API = window.location.protocol === 'file:' ? 'http://localhost:8529' : '';
 
     var lj_file = null;          // 当前选中的图片
     var lj_tags = [];            // 当前标签数组
@@ -201,10 +201,11 @@ lj_publish.js 发布笔记页脚本：图片上传预览、AI 帮写笔记、OCR
                     elOcrText.value = '';
                 }
 
-                var tip = '生成完成（置信度 ' + (d.confidence != null ? d.confidence : 0) + '，模型 ' + (d.model || '') + '）';
-                if (d.need_review) tip = '生成完成，但信息偏少，建议手动改两句再发布';
+                var tip = '生成完成（置信度 ' + (d.confidence != null ? d.confidence : 0) + (d.retries ? '，已自动重试 ' + d.retries + ' 次' : '') + '，模型 ' + (d.model || '') + '）';
+                if (d.degraded) tip = '模型输出未通过结构校验，已返回兜底内容，请手动补充后再发布';
+                else if (d.need_review) tip = '生成完成，但信息偏少，建议手动改两句再发布';
                 lj_status(tip);
-                lj_toast('文案已生成，可直接修改');
+                lj_toast(d.degraded ? '已返回兜底内容，请手动修改' : '文案已生成，可直接修改');
             })
             .catch(function (err) {
                 console.error('生成请求出错：', err);

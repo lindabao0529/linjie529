@@ -94,6 +94,6 @@ INSERT INTO note (user_id, title, content, img, tags, category, ocr_text, confid
 2. 用 root 执行「一、建库建表 SQL」整段脚本；
 3. 执行「三、测试数据」整段脚本；
 4. 在 backend/.env 中填入 DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME；
-5. `cd backend && npm i && node server.js`，访问 <http://localhost:8325/> 验证首页出现 10 条笔记。
+5. `cd backend && npm i && node server.js`，访问 <http://localhost:8529/> 验证首页出现 10 条笔记。
 
 | 建档时间：2026-12-05（数据层由 notes.json 迁移到 MySQL 8.0）

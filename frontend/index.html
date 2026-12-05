@@ -146,7 +146,7 @@
         })
     }
     // 优先从后端接口加载笔记（含 AI 发布的）；后端未启动时回退到内置数据
-    const LJ_API = location.protocol === 'file:' ? 'http://localhost:8325' : '';
+    const LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
     console.log('发起请求：GET ' + (LJ_API || '') + '/api/lj_notes');
     fetch(LJ_API + '/api/lj_notes')
         .then(r => r.json())

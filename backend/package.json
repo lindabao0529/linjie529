@@ -5,7 +5,8 @@
   "description": "仿小红书 - AI 发布助手中间层（智能写笔记 / OCR）",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "eval": "node scripts/lj_eval.js --out"
   },
   "author": "林洁 24001010529",
   "license": "ISC",
