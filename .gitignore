@@ -20,3 +20,7 @@ Thumbs.db
 .uploads/
 # 运行日志
 backend/data/ai_log.jsonl
+
+# 本地运行输出
+backend/*.log
+*.log
