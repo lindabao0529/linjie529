@@ -5,6 +5,8 @@ backend/.env
 # 运行时产生的上传文件与数据
 backend/data/uploads/
 backend/data/notes.json
+backend/data/notes.json.bak
+backend/data/_trash/
 
 # 编辑器与系统文件
 .vscode/
