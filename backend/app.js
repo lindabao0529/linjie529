@@ -22,12 +22,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// 托管前端静态资源（frontend 目录）与用户上传图片
+// 托管前端静态资源（frontend 目录）与用户上传图片（backend/data/uploads → /uploads/xxx.jpg）
 app.use('/uploads', express.static(path.join(__dirname, 'data', 'uploads')));
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
-
-// 托管用户上传的笔记图片（backend/data/uploads → /uploads/xxx.jpg）
-app.use('/uploads', express.static(path.join(__dirname, 'data', 'uploads')));
 
 // 所有接口挂在 /api 前缀下
 app.use('/api', lj_routes);
