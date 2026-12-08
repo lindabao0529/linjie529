@@ -89,7 +89,7 @@
         if (!lj_el) return;
         lj_el.innerHTML = '<b>仿小红书 · 高级网页设计I 三级项目</b><br>'
             + '学号 24001010529　林洁　© 2026'
-            + '<br>本页面数据来自本地 Node.js + MySQL 接口，未使用任何 CDN 资源';
+            + '<br>本地 Node.js + MySQL 接口 · 全站资源本地化';
     }
 
     window.lj_lib = {

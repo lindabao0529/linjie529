@@ -370,6 +370,61 @@ GET /api/lj_notes?keyword=旅行
 
 实现说明：WHERE 条件用 `?` 占位符动态拼接（防 SQL 注入），先 `COUNT(*)` 取总数再按 `LIMIT ? OFFSET ?` 取当前页。
 
+### 10.1 独立搜索接口 `GET /api/lj_search`（2026-12-08 追加）
+
+列表接口虽然支持 keyword 参数，但评分要求"列表、详情、搜索"三个接口各自独立，因此单独提供搜索接口。它与列表接口共用同一个查询函数 `lj_query_notes`，只在入参和返回文案上区分，避免重复写 SQL。
+
+请求参数（query string）：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| kw | string | 是 | — | 搜索关键词，模糊匹配标题、正文、标签；也兼容 keyword 写法 |
+| page | number | 否 | 1 | 页码，从 1 开始 |
+| pageSize | number | 否 | 9 | 每页条数，最大 50 |
+
+请求示例：
+
+```
+GET /api/lj_search?kw=美甲&page=1&pageSize=10
+GET /api/lj_search?kw=旅行&page=2
+```
+
+成功响应（HTTP 200，code=0）：
+
+```json
+{
+  "code": 0,
+  "msg": "搜索成功",
+  "data": {
+    "total": 3,
+    "page": 1,
+    "pageSize": 10,
+    "totalPage": 1,
+    "category": "",
+    "keyword": "美甲",
+    "list": [ { "id": 34, "title": "秋冬显白奶茶色", "img": "/uploads/lj_nail1.jpg", "author": "满一玛玛", "likeNum": 1457 } ]
+  }
+}
+```
+
+关键词为空时（HTTP 200，code=0，返回空列表而不是报错，方便前端直接渲染空态）：
+
+```json
+{
+  "code": 0,
+  "msg": "请输入搜索关键词",
+  "data": { "keyword": "", "total": 0, "page": 1, "pageSize": 9, "totalPage": 1, "list": [] }
+}
+```
+
+数据库异常时（code=1）：
+
+```json
+{ "code": 1, "msg": "搜索失败：xxx", "data": null }
+```
+
+测试结果：`kw=美甲` 返回 3 条；`kw=咖啡` 返回 0 条（库中暂无该词，属正常空结果）；不传 kw 返回空列表与提示文案。前端 `search.html` 已改为调用本接口，搜索页的翻页、加载更多、搜索历史与空状态逻辑不变。
+
 前端调用位置：`frontend/list.html`（栏目/列表页，分类筛选 + 关键词防抖搜索 + 上一页/下一页）。
 
 ---

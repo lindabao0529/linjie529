@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./font/iconfont.css">
     <link rel="stylesheet" href="lj_common.css">
     <link rel="stylesheet" href="search.css">
+    <link rel="stylesheet" href="lj_pages.css">
     <style>
         .iconfont {
             font-family: "iconfont" !important;
@@ -364,7 +365,7 @@ function lj_show_result(lj_on) {
 }
 
 /*函数名：lj_do_search
- *功能：请求 /api/lj_notes?keyword= 搜索笔记；append 为 true 时加载下一页*/
+ *功能：请求 /api/lj_search?kw= 搜索笔记；append 为 true 时加载下一页*/
 function lj_do_search(lj_kw, lj_append) {
     lj_kw = String(lj_kw || '').trim();
     if (!lj_kw) {
@@ -391,7 +392,7 @@ function lj_do_search(lj_kw, lj_append) {
         lj_show_result(true);
     }
 
-    const lj_url = LJ_API + '/api/lj_notes?keyword=' + encodeURIComponent(LJ_STATE.kw) +
+    const lj_url = LJ_API + '/api/lj_search?kw=' + encodeURIComponent(LJ_STATE.kw) +
         '&page=' + LJ_STATE.page + '&pageSize=' + LJ_STATE.pageSize;
 
     fetch(lj_url)
@@ -526,5 +527,17 @@ if (lj_url_kw) {
     lj_do_search(lj_url_kw, false);
 }
 </script>
+
+    <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
+    <footer class="lj_pg_footer" id="lj_footer"></footer>
+    <script src="lj_pages.js"></script>
+    <script>
+    /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
+    (function () {
+        if (window.lj_lib && window.lj_lib.footer) {
+            window.lj_lib.footer(document.getElementById('lj_footer'));
+        }
+    })();
+    </script>
 </body>
 </html>

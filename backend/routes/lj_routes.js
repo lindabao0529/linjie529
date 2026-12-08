@@ -65,6 +65,9 @@ router.post('/lj_note_generate', lj_multer('memory'), lj_noteController.lj_gener
 // 笔记列表
 router.get('/lj_notes', lj_noteController.lj_list);
 
+// 笔记搜索（关键词 kw + 分页）
+router.get('/lj_search', lj_noteController.lj_search);
+
 // 笔记详情（注意：必须注册在 /lj_notes 之后，路径为 /lj_notes/detail）
 router.get('/lj_notes/detail', lj_noteController.lj_detail);
 

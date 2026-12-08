@@ -113,21 +113,18 @@ exports.lj_generate = async (req, res) => {
 };
 
 /**
- * 接口：GET /api/lj_notes
- * 参数（均为可选）：
- *   category  分类筛选，如「彩妆」
- *   keyword   关键词搜索，匹配标题 / 正文 / 标签
- *   page      页码，从 1 开始，默认 1
- *   pageSize  每页条数，默认 9，最大 50
- * 功能：返回分页后的笔记列表（note 表 JOIN lj_user 表），按 id 倒序（新发布在前）
- *       不传任何参数时等价于原来的全量列表，保证首页旧代码不受影响
+ * 函数名：lj_query_notes
+ * 功能：列表接口与搜索接口共用的查询逻辑——
+ *       按分类、关键词过滤并分页，返回 note 表 JOIN lj_user 表后的结果
+ * 参数：{ category, keyword, page, pageSize }
+ * 返回：{ total, page, pageSize, totalPage, category, keyword, list }
  */
-exports.lj_list = async (req, res) => {
-  try {
-    const lj_cate = String(req.query.category || '').trim();
-    const lj_kw = String(req.query.keyword || '').trim();
-    const lj_page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const lj_size = Math.min(50, Math.max(1, parseInt(req.query.pageSize, 10) || 9));
+async function lj_query_notes(lj_opt) {
+  {
+    const lj_cate = String(lj_opt.category || '').trim();
+    const lj_kw = String(lj_opt.keyword || '').trim();
+    const lj_page = Math.max(1, parseInt(lj_opt.page, 10) || 1);
+    const lj_size = Math.min(50, Math.max(1, parseInt(lj_opt.pageSize, 10) || 9));
 
     // 动态拼接 WHERE 条件（用 ? 占位，防 SQL 注入）
     let lj_where = ' WHERE 1 = 1';
@@ -158,22 +155,65 @@ exports.lj_list = async (req, res) => {
       lj_params
     );
 
-    res.json({
-      code: 0,
-      msg: '查询成功',
-      data: {
-        total: lj_total,
-        page: lj_page,
-        pageSize: lj_size,
-        totalPage: Math.max(1, Math.ceil(lj_total / lj_size)),
-        category: lj_cate,
-        keyword: lj_kw,
-        list: lj_rows.map(lj_row_to_note)
-      }
+    return {
+      total: lj_total,
+      page: lj_page,
+      pageSize: lj_size,
+      totalPage: Math.max(1, Math.ceil(lj_total / lj_size)),
+      category: lj_cate,
+      keyword: lj_kw,
+      list: lj_rows.map(lj_row_to_note)
+    };
+  }
+}
+
+/**
+ * 接口：GET /api/lj_notes
+ * 功能：列表接口，内部复用 lj_query_notes，与搜索接口共用同一段查询逻辑
+ */
+exports.lj_list = async (req, res) => {
+  try {
+    const lj_data = await lj_query_notes({
+      category: req.query.category,
+      keyword: req.query.keyword,
+      page: req.query.page,
+      pageSize: req.query.pageSize
     });
+    res.json({ code: 0, msg: '查询成功', data: lj_data });
   } catch (lj_err) {
     console.error('笔记列表查询失败：', lj_err.message);
     res.json({ code: 1, msg: '查询失败：' + lj_err.message, data: null });
+  }
+};
+
+/**
+ * 接口：GET /api/lj_search?kw=咖啡&page=1&pageSize=10
+ * 参数：
+ *   kw        必填，搜索关键词（兼容 keyword 写法），匹配标题 / 正文 / 标签
+ *   page      页码，默认 1
+ *   pageSize  每页条数，默认 9，最大 50
+ * 功能：关键词搜索并按页返回结果，关键词为空时返回空列表而不是报错，
+ *       便于前端在输入框清空时直接渲染空态
+ */
+exports.lj_search = async (req, res) => {
+  const lj_kw = String(req.query.kw || req.query.keyword || '').trim();
+  try {
+    if (!lj_kw) {
+      return res.json({
+        code: 0,
+        msg: '请输入搜索关键词',
+        data: { keyword: '', total: 0, page: 1, pageSize: 9, totalPage: 1, list: [] }
+      });
+    }
+    const lj_data = await lj_query_notes({
+      keyword: lj_kw,
+      page: req.query.page,
+      pageSize: req.query.pageSize
+    });
+    res.json({ code: 0, msg: '搜索成功', data: lj_data });
+  } catch (lj_err) {
+    console.error('笔记搜索失败：', lj_err.message);
+    res.json({ code: 1, msg: '搜索失败：' + lj_err.message, data: null });
   }
 };
 

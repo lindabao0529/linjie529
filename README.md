@@ -21,7 +21,7 @@
 | 首页 | `index.html` | 顶部关注/发现/大连三 tab，11 个频道点击就地切换，瀑布流卡片 |
 | 列表页 | `list.html` | 按分类浏览，分页加载 |
 | 详情页 | `detail.html` | 笔记正文、图片、作者信息、互动数据 |
-| 搜索页 | `search.html` | 关键词搜索接 `/api/lj_notes?keyword=`，含搜索历史、分页加载更多、空状态 |
+| 搜索页 | `search.html` | 关键词搜索接 `/api/lj_search?kw=`，含搜索历史、分页加载更多、空状态 |
 | 发布页 | `publish.html` | 上传图片 → AI 生成标题正文标签 → 发布入库 |
 | 登录页 | `login.html` / `login-phone.html` | 登录引导页与手机号登录 |
 | 注册页 | `register.html` | 手机号注册，canvas 图形验证码 |
@@ -123,6 +123,7 @@ node server.js
 | 接口 | 方法 | 说明 |
 | --- | --- | --- |
 | /api/lj_notes | GET | 笔记列表，支持 category / keyword / page / pageSize |
+| /api/lj_search | GET | 笔记搜索，参数 kw / page / pageSize，命中标题、正文与标签 |
 | /api/lj_notes/detail | GET | 笔记详情，参数 id |
 | /api/lj_notes | POST | 发布笔记（multipart，图片 + 文案） |
 | /api/lj_note_generate | POST | 图片 → 结构化 JSON 文案（含 OCR） |

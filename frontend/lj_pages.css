@@ -189,15 +189,18 @@
 
 /* ===== 页脚：满足「每页结构完整（页头、主体、页脚）」 ===== */
 .lj_pg_footer{
-    padding:22px 14px 26px;
+    padding:22px 14px 30px;
     text-align:center;
     font-size:11px;
-    color:#555;
+    color:#8a8a8a;
     line-height:1.9;
-    border-top:1px solid #1a1a1a;
-    margin-top:14px;
+    background:#141414;
+    border-top:1px solid rgba(255,255,255,0.06);
 }
-.lj_pg_footer b{ color:#777; font-weight:normal; }
+/*有底部固定导航/操作栏的页面，给页脚多留出被遮挡的高度*/
+body:has(.lj_tabbar) .lj_pg_footer{ padding-bottom:88px; }
+body:has(.lj_detail_inputbar) .lj_pg_footer{ padding-bottom:78px; }
+.lj_pg_footer b{ color:#b0b0b0; font-weight:normal; }
 
 /* ===== 通用轻提示 ===== */
 .lj_pg_toast{

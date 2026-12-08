@@ -10,6 +10,7 @@
     <!--公共样式 + 详情页专属样式-->
     <link rel="stylesheet" href="lj_common.css">
     <link rel="stylesheet" href="lj_detail.css">
+    <link rel="stylesheet" href="lj_pages.css">
 </head>
 <body>
     <!--加载中 / 失败提示-->
@@ -70,5 +71,17 @@
     </div>
 
     <script src="lj_detail.js"></script>
+
+    <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
+    <footer class="lj_pg_footer" id="lj_footer"></footer>
+    <script src="lj_pages.js"></script>
+    <script>
+    /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
+    (function () {
+        if (window.lj_lib && window.lj_lib.footer) {
+            window.lj_lib.footer(document.getElementById('lj_footer'));
+        }
+    })();
+    </script>
 </body>
 </html>

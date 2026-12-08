@@ -258,11 +258,12 @@ body {
 }
 /* ===== 页脚 ===== */
 .lj_fav_footer {
-    padding: 18px 14px 26px 14px;
+    padding: 22px 14px 30px 14px;
     text-align: center;
     font-size: 11px;
-    line-height: 1.8;
-    color: #555;
-    border-top: 1px solid #1f1f21;
-    margin-top: 10px;
+    line-height: 1.9;
+    color: #8a8a8a;
+    background: #141414;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 0;
 }

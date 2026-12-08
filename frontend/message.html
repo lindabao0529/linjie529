@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="./font/iconfont.css">
     <link rel="stylesheet" href="lj_common.css">
     <link rel="stylesheet" href="message.css">
+    <link rel="stylesheet" href="lj_pages.css">
     <style>
         .iconfont {
             font-family: "iconfont" !important;
@@ -126,5 +127,17 @@
         }
     })
 </script>
+
+    <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
+    <footer class="lj_pg_footer" id="lj_footer"></footer>
+    <script src="lj_pages.js"></script>
+    <script>
+    /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
+    (function () {
+        if (window.lj_lib && window.lj_lib.footer) {
+            window.lj_lib.footer(document.getElementById('lj_footer'));
+        }
+    })();
+    </script>
 </body>
 </html>
