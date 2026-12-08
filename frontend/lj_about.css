@@ -3,47 +3,62 @@
  * 文件：仿小红书关于页面样式 lj_about.css
  * 课程：高级网页设计I 三级项目
  * 时间：2026-12-08
+ * 说明：页头、卡片、行的基础样式来自 lj_settings.css，这里只写品牌区、版权与折叠面板
  */
 
-/*品牌区：Logo + 名称 + 版本，居中排列*/
-.lj_about_brand{
-    padding: 36px 20px 30px;
+/*品牌区：红色字标 + 版本号，居中，上下留白撑出主视觉*/
+.lj_ab_brand{
+    padding: 52px 20px 44px;
     text-align: center;
 }
 
-/*圆形徽标：红底白字，纯 CSS 绘制，不依赖图片*/
-.lj_about_logo{
-    width: 84px;
-    height: 84px;
-    margin: 0 auto 16px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, #ff2442, #ff6b81);
-    color: #fff;
-    font-size: 20px;
+/*字标：用手写感的楷体近似小红书 logo，纯文字实现，不引入图片*/
+.lj_ab_logo{
+    margin: 0;
+    font-family: "KaiTi", "Kaiti SC", "STKaiti", "楷体", serif;
+    font-size: 42px;
     font-weight: 700;
-    line-height: 84px;
-    letter-spacing: 2px;
-    box-shadow: 0 8px 20px rgba(255, 36, 66, .28);
+    line-height: 1.1;
+    letter-spacing: 8px;
+    color: #ff2442;
+    /*字标右移一点，抵消最后一字的字间距，视觉居中*/
+    text-indent: 8px;
 }
 
-.lj_about_name{
-    font-size: 17px;
-    font-weight: 600;
-    color: #f2f2f2;
-    margin-bottom: 8px;
-}
-
-.lj_about_ver{
+/*版本号：小号灰字，紧贴字标下方*/
+.lj_ab_ver{
+    margin: 10px 0 0;
     font-size: 12px;
-    color: #8c8c8c;
+    letter-spacing: .4px;
+    color: #6f6f6f;
 }
 
-/*版权说明*/
-.lj_about_copy{
-    padding: 24px 24px 40px;
+/*品牌区与下方列表之间不加线，靠留白分隔，与截图一致*/
+.lj_ab_brand + .lj_set_row{
+    border-top: none;
+}
+
+/*折叠面板：展开后与主卡片保持同样的圆角卡片外观*/
+.lj_ab_info{
+    animation: lj_ab_fade .18s ease;
+}
+@keyframes lj_ab_fade{
+    from{ opacity: 0; transform: translateY(-4px); }
+    to{ opacity: 1; transform: translateY(0); }
+}
+
+/*“项目信息”行的箭头：展开时旋转 90 度*/
+.lj_ab_arrow{
+    display: inline-block;
+    transition: transform .18s ease;
+}
+
+/*底部版权：三行居中灰字*/
+.lj_ab_copy{
+    padding: 6px 20px 40px;
     font-size: 12px;
     line-height: 1.9;
-    color: #7a7a7a;
+    color: #6f6f6f;
     text-align: center;
 }
 
