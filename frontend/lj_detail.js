@@ -16,6 +16,14 @@ console.log('发起请求：GET ' + lj_detail_url);
 
 // ===== 工具函数 =====
 
+// file:// 直接打开页面时，/uploads 绝对路径图片解析不到本地，统一指向后端 8529
+function lj_img_url(lj_u) {
+  if (lj_u && lj_u.charAt(0) === '/' && location.protocol === 'file:') {
+    return 'http://localhost:8529' + lj_u;
+  }
+  return lj_u;
+}
+
 /**
  * 函数名：lj_get_storage
  * 功能：读取 localStorage 里某个键（点赞/收藏状态），返回 '1' 或 null
@@ -68,7 +76,7 @@ function lj_render_detail(lj_note) {
   // 先恢复透明度再赋值，防止上次 onerror 留下的 0.2 透明度导致图片发灰
   const lj_img_el = document.getElementById('lj_detail_img');
   lj_img_el.style.opacity = '1';
-  lj_img_el.src = lj_note.img;
+  lj_img_el.src = lj_img_url(lj_note.img);
   document.getElementById('lj_detail_title').textContent = lj_note.title;
   document.getElementById('lj_detail_content').textContent = lj_note.content || '（作者没有填写正文）';
 
@@ -220,7 +228,7 @@ function lj_load_related(lj_cur) {
       const lj_rel = lj_same.concat(lj_others.filter(function (n) { return lj_same.indexOf(n) === -1; })).slice(0, 4);
       const lj_html = lj_rel.map(function (n) {
         return '<div class="lj_rel_card" onclick="location.href=\'detail.html?id=' + n.id + '\'">'
-          + '<div class="lj_rel_card_img"><img src="' + n.img + '" alt="' + n.title + '" onerror="this.style.opacity=\'0.2\'"></div>'
+          + '<div class="lj_rel_card_img"><img src="' + lj_img_url(n.img) + '" alt="' + n.title + '" onerror="this.style.opacity=\'0.2\'"></div>'
           + '<p class="lj_rel_card_title">' + n.title + '</p>'
           + '<p class="lj_rel_card_like">♡ ' + n.likeNum + '</p>'
           + '</div>';

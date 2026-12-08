@@ -150,6 +150,13 @@
             likeNum:"1547"
         },
     ];
+    // file:// 直接打开页面时，/uploads 绝对路径图片解析不到本地，统一指向后端 8529
+    function lj_img_url(lj_u){
+        if (lj_u && lj_u.charAt(0) === '/' && location.protocol === 'file:') {
+            return 'http://localhost:8529' + lj_u;
+        }
+        return lj_u;
+    }
     function renderCard(list){
         const wrap = document.getElementById("lj_card_wrap");
         wrap.innerHTML = "";
@@ -190,7 +197,7 @@
             wrap.innerHTML += `
                 <div class="lj_card" onclick="location.href='detail.html?id=${item.id}'">
                     <div class="lj_card_img">
-                        <img src="${item.img}" alt="${item.title}" onerror="this.style.opacity='0.2'">
+                        <img src="${lj_img_url(item.img)}" alt="${item.title}" onerror="this.style.opacity='0.2'">
                         ${playIcon}
                         ${liveFlag}
                     </div>

@@ -26,6 +26,12 @@ app.use((req, res, next) => {
 app.use('/uploads', express.static(path.join(__dirname, 'data', 'uploads')));
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
+// 提示词记录文件（项目根目录）：单独提供访问，答辩演示用；/backend 与 .env 拦截已在上一步处理
+app.get('/linjie_prompt.md', (req, res) => {
+  res.type('text/markdown; charset=utf-8');
+  res.sendFile(path.join(__dirname, '..', 'linjie_prompt.md'));
+});
+
 // 所有接口挂在 /api 前缀下
 app.use('/api', lj_routes);
 
