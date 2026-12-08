@@ -3,8 +3,13 @@
 lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 */
 .lj_pub_body {
-    background: #f7f7f7;
+    background: #000;
+    color: #f0f0f0;
     padding-bottom: 132px;
+}
+.lj_pub_body ::placeholder {
+    color: #666;
+    opacity: 1;
 }
 
 /* ===== 顶部栏 ===== */
@@ -13,27 +18,27 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
     top: 0;
     z-index: 20;
     height: 48px;
-    background: #fff;
+    background: #000;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 14px;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid #222;
 }
 .lj_pub_back {
     font-size: 26px;
     line-height: 1;
-    color: #333;
+    color: #fff;
     cursor: pointer;
 }
 .lj_pub_title {
     font-size: 16px;
     font-weight: 600;
-    color: #222;
+    color: #fff;
 }
 .lj_pub_save {
     font-size: 13px;
-    color: #999;
+    color: #888;
     cursor: pointer;
 }
 .lj_pub_save:active {
@@ -47,7 +52,7 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
     padding: 10px 12px 0;
 }
 .lj_pub_card {
-    background: #fff;
+    background: #1a1a1a;
     border-radius: 12px;
     padding: 14px;
     margin-bottom: 10px;
@@ -58,9 +63,9 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
     position: relative;
     width: 100%;
     min-height: 180px;
-    border: 1px dashed #e0e0e0;
+    border: 1px dashed #333;
     border-radius: 10px;
-    background: #fafafa;
+    background: #222;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -71,7 +76,7 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 .lj_pub_upload:hover,
 .lj_pub_upload.lj_drag {
     border-color: #ff2442;
-    background: #fff5f6;
+    background: #241316;
 }
 .lj_pub_tip {
     text-align: center;
@@ -83,12 +88,12 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 }
 .lj_pub_tip p {
     font-size: 14px;
-    color: #333;
+    color: #eee;
     margin: 6px 0 4px;
 }
 .lj_pub_tip span {
     font-size: 12px;
-    color: #aaa;
+    color: #888;
 }
 .lj_pub_preview {
     position: relative;
@@ -140,7 +145,7 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 .lj_pub_ai_hint {
     margin-top: 8px;
     font-size: 12px;
-    color: #aaa;
+    color: #777;
     text-align: center;
 }
 
@@ -148,7 +153,7 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 .lj_pub_label {
     display: block;
     font-size: 13px;
-    color: #666;
+    color: #aaa;
     margin: 12px 0 6px;
 }
 .lj_pub_card > .lj_pub_label:first-child {
@@ -158,11 +163,11 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 .lj_pub_textarea,
 .lj_pub_select {
     width: 100%;
-    background: #f7f7f7;
+    background: #222;
     border-radius: 8px;
     padding: 10px 12px;
     font-size: 14px;
-    color: #333;
+    color: #f0f0f0;
     font-family: inherit;
     border: 1px solid transparent;
     transition: border-color .2s, background .2s;
@@ -171,8 +176,8 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 .lj_pub_textarea:focus,
 .lj_pub_select:focus {
     outline: none;
-    background: #fff;
-    border-color: #ffd0d6;
+    background: #1a1a1a;
+    border-color: #ff2442;
 }
 .lj_pub_textarea {
     min-height: 110px;
@@ -182,7 +187,7 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 .lj_pub_count {
     text-align: right;
     font-size: 11px;
-    color: #bbb;
+    color: #666;
     margin-top: 4px;
 }
 
@@ -196,7 +201,7 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 .lj_pub_tags:empty::after {
     content: "还没有标签，AI 生成或手动添加";
     font-size: 12px;
-    color: #bbb;
+    color: #666;
 }
 .lj_pub_tag {
     display: inline-flex;
@@ -204,8 +209,8 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
     gap: 6px;
     padding: 5px 10px;
     font-size: 12px;
-    color: #ff2442;
-    background: #fff1f3;
+    color: #ff5f76;
+    background: rgba(255, 36, 66, .14);
     border-radius: 14px;
 }
 .lj_pub_tag i {
@@ -232,8 +237,8 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
 }
 .lj_pub_copy {
     font-size: 12px;
-    color: #ff2442;
-    background: #fff1f3;
+    color: #ff5f76;
+    background: rgba(255, 36, 66, .14);
     padding: 4px 10px;
     border-radius: 12px;
 }
@@ -241,8 +246,8 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
     margin-top: 8px;
     min-height: 70px;
     font-size: 13px;
-    color: #555;
-    background: #fafafa;
+    color: #bbb;
+    background: #222;
 }
 
 /* ===== 状态提示 ===== */
@@ -266,8 +271,8 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
     bottom: 62px;
     z-index: 30;
     padding: 8px 12px;
-    background: #fff;
-    border-top: 1px solid #f0f0f0;
+    background: #000;
+    border-top: 1px solid #222;
 }
 .lj_pub_submit {
     width: 100%;
@@ -286,11 +291,25 @@ lj_publish.css 发布笔记页样式（AI 帮写笔记 + OCR）
     cursor: not-allowed;
 }
 
-/* 底部导航在发布页也保留，加号高亮 */
+/* 底部导航在发布页也保留，黑底配色与 index.html 统一，加号高亮 */
 .lj_pub_tabbar {
     position: fixed;
     bottom: 0;
     z-index: 31;
+    background: #000;
+    border-top: 1px solid #222;
+}
+.lj_pub_tabbar .lj_tab_item {
+    color: #777;
+}
+.lj_pub_tabbar .lj_tab_item.active {
+    color: #ffffff;
+}
+.lj_pub_tabbar .iconfont {
+    color: #777;
+}
+.lj_pub_tabbar .lj_tab_item.active .iconfont {
+    color: #ff2442;
 }
 .lj_pub_tab_jia {
     font-size: 32px;

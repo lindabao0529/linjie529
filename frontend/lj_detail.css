@@ -1,0 +1,275 @@
+/*
+学号：24001010529 姓名：林洁 时间：2026-12-07
+lj_detail.css 笔记详情页专属样式（公共样式见 lj_common.css，黑底主题）
+布局仿小红书：页头返回/头像/关注/分享，大图全宽清晰展示，
+点赞收藏评论合并到左下角固定输入栏，无底部 Tab 导航栏
+*/
+
+/* 详情页整体黑底：覆盖 lj_common.css 的浅色背景 */
+body{
+    background:#000;
+}
+
+/* 加载中 / 失败提示 */
+.lj_detail_tip{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#777;
+    font-size:15px;
+    letter-spacing:2px;
+}
+
+/* 页头：返回箭头 + 头像昵称 + 关注 + 分享 */
+.lj_detail_header{
+    position:sticky;
+    top:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 14px;
+    background:#000;
+}
+.lj_detail_back{
+    font-size:22px;
+    color:#fff;
+    cursor:pointer;
+    padding:2px 6px;
+}
+.lj_detail_user{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+}
+.lj_detail_user img{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    object-fit:cover;
+}
+.lj_detail_user span{
+    color:#fff;
+    font-size:15px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.lj_detail_follow{
+    background:#ff2442;
+    color:#fff;
+    font-size:14px;
+    padding:6px 18px;
+    border-radius:18px;
+}
+.lj_detail_follow.lj_followed{
+    background:transparent;
+    color:#777;
+    border:1px solid #444;
+}
+.lj_detail_share{
+    font-size:20px;
+    color:#fff;
+    cursor:pointer;
+    padding:2px 4px;
+}
+
+/* 主体：宽度铺满 */
+.lj_detail_wrap{
+    width:100%;
+    max-width:100%;
+    background:#000;
+    /* 给底部固定输入栏留空间 */
+    padding-bottom:76px;
+}
+
+/* 大图：全宽、保持原始比例、不裁剪，保证清晰 */
+.lj_detail_imgbox{
+    width:100%;
+    background:#111;
+}
+.lj_detail_imgbox img{
+    width:100%;
+    height:auto;
+    display:block;
+    object-fit:contain;
+}
+
+/* 图下文字区：仿小红书的深灰色块 */
+.lj_detail_body{
+    background:#161616;
+    padding:14px 16px 4px;
+}
+.lj_detail_title{
+    color:#fff;
+    font-size:19px;
+    line-height:1.45;
+    margin-bottom:8px;
+}
+.lj_detail_content{
+    color:#ddd;
+    font-size:15px;
+    line-height:1.75;
+    white-space:pre-wrap;
+}
+.lj_detail_tags{
+    padding:6px 0 2px;
+}
+.lj_detail_tag{
+    display:inline;
+    color:#4c9bff;
+    font-size:14px;
+    margin-right:8px;
+}
+/* 日期 + 分类一行 */
+.lj_detail_meta{
+    display:flex;
+    justify-content:space-between;
+    color:#777;
+    font-size:12px;
+    padding:12px 0 14px;
+    border-bottom:1px solid #242424;
+}
+
+/* 评论区 */
+.lj_detail_comments{
+    background:#161616;
+    padding:14px 16px;
+}
+.lj_detail_sec_title{
+    color:#999;
+    font-size:14px;
+    font-weight:normal;
+    margin-bottom:14px;
+}
+.lj_detail_sec_icon{
+    float:right;
+    color:#777;
+    font-size:16px;
+}
+.lj_comment_item{
+    display:flex;
+    gap:10px;
+    margin-bottom:16px;
+}
+.lj_comment_item img{
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    flex-shrink:0;
+    object-fit:cover;
+}
+.lj_comment_body{
+    flex:1;
+    min-width:0;
+}
+.lj_comment_name{
+    color:#777;
+    font-size:12px;
+    margin-bottom:4px;
+}
+.lj_comment_text{
+    color:#eee;
+    font-size:14px;
+    line-height:1.55;
+}
+
+/* 相关推荐：双列网格 */
+.lj_detail_related{
+    background:#161616;
+    padding:14px 8px 16px;
+    border-top:1px solid #242424;
+}
+.lj_detail_related .lj_detail_sec_title{
+    padding:0 8px;
+    color:#fff;
+}
+.lj_detail_rel_grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+.lj_rel_card{
+    cursor:pointer;
+    overflow:hidden;
+}
+.lj_rel_card_img{
+    border-radius:10px;
+    overflow:hidden;
+    background:#111;
+}
+.lj_rel_card_img img{
+    width:100%;
+    height:130px;
+    object-fit:cover;
+    transition:transform 0.3s ease;
+}
+.lj_rel_card:hover img{
+    transform:scale(1.06);
+}
+.lj_rel_card_title{
+    color:#fff;
+    font-size:13px;
+    line-height:1.4;
+    margin:6px 2px 2px;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+.lj_rel_card_like{
+    color:#888;
+    font-size:12px;
+    padding:0 2px;
+}
+
+/* 底部固定栏：评论输入 + 点赞 / 收藏 / 评论数（无底部导航栏） */
+.lj_detail_inputbar{
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:10px 14px;
+    background:#161616;
+    border-top:1px solid #242424;
+    z-index:20;
+}
+.lj_detail_inputbar input{
+    flex:1;
+    min-width:0;
+    background:#242424;
+    border:none;
+    border-radius:18px;
+    color:#fff;
+    font-size:14px;
+    padding:9px 14px;
+}
+.lj_detail_inputbar input::placeholder{
+    color:#777;
+}
+.lj_detail_action{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    cursor:pointer;
+    color:#ccc;
+    font-size:13px;
+    flex-shrink:0;
+}
+.lj_detail_action_icon{
+    font-size:20px;
+}
+.lj_detail_action.lj_liked .lj_detail_action_icon,
+.lj_detail_action.lj_liked .lj_detail_action_num{
+    color:#ff2442;
+}
+.lj_detail_action.lj_collected .lj_detail_action_icon,
+.lj_detail_action.lj_collected .lj_detail_action_num{
+    color:#ffb028;
+}

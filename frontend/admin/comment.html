@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 评论管理 admin/comment.html 时间：2026-12-08-->
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评论管理｜仿小红书后台</title>
+    <link rel="stylesheet" href="admin.css?v=2026120804">
+</head>
+
+<body>
+    <div class="lj_admin_layout">
+        <aside class="lj_admin_side"></aside>
+
+        <main class="lj_admin_body">
+            <div class="lj_admin_topbar">
+                <h1 class="lj_admin_title">评论管理 <small>实体：lj_comment</small></h1>
+                <div class="lj_admin_who" id="lj_who"></div>
+            </div>
+
+            <div class="lj_admin_panel">
+                <div class="lj_admin_search">
+                    <input type="text" id="lj_kw" placeholder="搜索评论内容 / 笔记标题 / 昵称">
+                    <button class="lj_admin_btn lj_admin_btn--primary" id="lj_search_btn">搜索</button>
+                    <button class="lj_admin_btn" id="lj_reset_btn">重置</button>
+                    <span class="spacer"></span>
+                    <button class="lj_admin_btn lj_admin_btn--primary" id="lj_add_btn">+ 新增评论</button>
+                </div>
+
+                <table class="lj_admin_table lj_admin_table--comment">
+                    <thead>
+                        <tr>
+                            <th style="width:56px">ID</th>
+                            <th>评论内容</th>
+                            <th style="width:180px">所属笔记</th>
+                            <th style="width:110px">评论人</th>
+                            <th style="width:80px">点赞</th>
+                            <th style="width:130px">时间</th>
+                            <th style="width:130px" class="col-actions">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lj_tbody"></tbody>
+                </table>
+
+                <div class="lj_admin_empty" id="lj_empty" style="display:none">没有符合条件的评论</div>
+                <div class="lj_admin_pager" id="lj_pager"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>
+        const ljLib = window.lj_admin_lib;
+        if (!ljLib.require_login()) throw new Error('未登录');
+
+        ljLib.side('comment');
+        document.getElementById('lj_who').textContent = '管理员：' + (ljLib.admin().nickname || '管理员');
+
+        let ljPage = 1;
+        let ljRows = [];
+
+        function ljRender() {
+            const ljTbody = document.getElementById('lj_tbody');
+            const ljEmpty = document.getElementById('lj_empty');
+
+            if (!ljRows.length) {
+                ljTbody.innerHTML = '';
+                ljEmpty.style.display = 'block';
+                return;
+            }
+            ljEmpty.style.display = 'none';
+
+            ljTbody.innerHTML = ljRows.map(function (ljItem) {
+                return '<tr>' +
+                    '<td>' + ljItem.id + '</td>' +
+                    '<td><span class="lj_admin_clip" title="' + ljLib.esc(ljItem.content) + '">' +
+                    ljLib.esc(ljItem.content) + '</span></td>' +
+                    '<td>' + (ljItem.note_title ? ljLib.esc(ljItem.note_title) : '<span style="color:#666">已删除</span>') + '</td>' +
+                    '<td>' + (ljItem.author ? ljLib.esc(ljItem.author) : '<span style="color:#666">匿名</span>') + '</td>' +
+                    '<td>' + (ljItem.like_num || 0) + '</td>' +
+                    '<td>' + ljLib.time(ljItem.create_time) + '</td>' +
+                    '<td class="col-actions">' +
+                    '<button class="lj_admin_btn lj_admin_btn--sm" data-edit="' + ljItem.id + '">编辑</button>' +
+                    '<button class="lj_admin_btn lj_admin_btn--sm lj_admin_btn--danger" data-del="' + ljItem.id + '">删除</button>' +
+                    '</td></tr>';
+            }).join('');
+
+            ljTbody.querySelectorAll('button[data-edit]').forEach(function (ljBtn) {
+                ljBtn.onclick = function () { ljOpenEdit(parseInt(ljBtn.getAttribute('data-edit'), 10)); };
+            });
+            ljTbody.querySelectorAll('button[data-del]').forEach(function (ljBtn) {
+                ljBtn.onclick = function () { ljDelete(parseInt(ljBtn.getAttribute('data-del'), 10)); };
+            });
+        }
+
+        async function ljLoad() {
+            const ljKw = document.getElementById('lj_kw').value.trim();
+
+            const ljQs = ['page=' + ljPage, 'pageSize=10'];
+            if (ljKw) ljQs.push('keyword=' + encodeURIComponent(ljKw));
+
+            try {
+                const ljRes = await ljLib.fetch('/comments?' + ljQs.join('&'));
+                if (ljRes.code !== 0) {
+                    ljLib.toast(ljRes.msg || '加载失败', 'err');
+                    return;
+                }
+                ljRows = ljRes.data.list;
+                ljRender();
+                ljLib.pager(document.getElementById('lj_pager'), ljRes.data, function (ljGo) {
+                    ljPage = ljGo;
+                    ljLoad();
+                });
+            } catch (ljErr) {
+                console.error(ljErr);
+            }
+        }
+
+        function ljOpenEdit(ljId) {
+            const ljItem = ljId ? ljRows.find(r => r.id === ljId) : null;
+
+            const ljHtml =
+                '<div class="lj_admin_field"><label>评论内容</label>' +
+                '<textarea id="lj_f_content" maxlength="500">' + ljLib.esc(ljItem ? ljItem.content : '') + '</textarea></div>' +
+                (ljId ? '' :
+                    '<div class="lj_admin_field"><label>笔记 ID</label>' +
+                    '<input id="lj_f_note" placeholder="填写已有笔记的 id，例如 1"></div>' +
+                    '<div class="lj_admin_field"><label>用户 ID</label>' +
+                    '<input id="lj_f_user" placeholder="填写已有用户的 id，例如 2"></div>') +
+                '<div class="lj_admin_field"><label>点赞数</label>' +
+                '<input id="lj_f_like" type="number" min="0" value="' + (ljItem ? ljItem.like_num : 0) + '"></div>';
+
+            ljLib.modal(ljId ? '编辑评论 #' + ljId : '新增评论', ljHtml, async function (ljMask) {
+                const ljContent = ljMask.querySelector('#lj_f_content').value.trim();
+                if (!ljContent) {
+                    ljLib.toast('评论内容不能为空', 'err');
+                    return false;
+                }
+                const ljLike = parseInt(ljMask.querySelector('#lj_f_like').value, 10) || 0;
+
+                let ljRes;
+                if (ljId) {
+                    ljRes = await ljLib.fetch('/comments/' + ljId, {
+                        method: 'PUT',
+                        body: { content: ljContent, like_num: ljLike }
+                    });
+                } else {
+                    const ljNote = parseInt(ljMask.querySelector('#lj_f_note').value, 10);
+                    const ljUser = parseInt(ljMask.querySelector('#lj_f_user').value, 10);
+                    if (!ljNote || !ljUser) {
+                        ljLib.toast('请填写笔记 ID 和用户 ID', 'err');
+                        return false;
+                    }
+                    ljRes = await ljLib.fetch('/comments', {
+                        method: 'POST',
+                        body: {
+                            lj_note_id: ljNote,
+                            lj_user_id: ljUser,
+                            lj_content: ljContent,
+                            lj_like_num: ljLike
+                        }
+                    });
+                }
+
+                if (ljRes.code === 0) {
+                    ljLib.toast(ljRes.msg || '操作成功', 'ok');
+                    ljLoad();
+                } else {
+                    ljLib.toast(ljRes.msg || '操作失败', 'err');
+                    return false;
+                }
+            });
+        }
+
+        async function ljDelete(ljId) {
+            if (!confirm('确定删除评论 #' + ljId + ' 吗？')) return;
+
+            const ljRes = await ljLib.fetch('/comments/' + ljId, { method: 'DELETE' });
+            if (ljRes.code === 0) {
+                ljLib.toast('删除成功', 'ok');
+                if (ljRows.length === 1 && ljPage > 1) ljPage--;
+                ljLoad();
+            } else {
+                ljLib.toast(ljRes.msg || '删除失败', 'err');
+            }
+        }
+
+        document.getElementById('lj_search_btn').onclick = function () { ljPage = 1; ljLoad(); };
+        document.getElementById('lj_reset_btn').onclick = function () {
+            document.getElementById('lj_kw').value = '';
+            ljPage = 1;
+            ljLoad();
+        };
+        document.getElementById('lj_add_btn').onclick = function () { ljOpenEdit(null); };
+        document.getElementById('lj_kw').onkeydown = function (ljE) {
+            if (ljE.key === 'Enter') { ljPage = 1; ljLoad(); }
+        };
+
+        ljLoad();
+    </script>
+</body>
+
+</html>

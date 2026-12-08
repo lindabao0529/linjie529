@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 手机号登录页 login-phone.html 时间：2026-12-07-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机号登录｜仿小红书</title>
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_login.css">
+    <link rel="stylesheet" href="lj_icons.css">
+</head>
+<body>
+    <!--页头：左 X 关闭 + 居中标题 + 右上帮助-->
+    <header class="lj_login_header">
+        <span class="lj_login_close" onclick="history.back()">✕</span>
+        <span class="lj_login_title">手机号登录</span>
+        <span class="lj_login_help">帮助</span>
+    </header>
+
+    <!--主体：验证码 / 密码 两套表单，display 切换-->
+    <main class="lj_ph_body">
+        <!--验证码登录表单-->
+        <div id="lj_form_sms">
+            <div class="lj_ph_row">
+                <span class="lj_ph_zone">+86</span><span class="lj_ph_zone_arrow">▾</span>
+                <input class="lj_ph_input" id="lj_phone_sms" type="tel" maxlength="11"
+                       placeholder="请输入手机号码" autocomplete="off">
+            </div>
+            <div class="lj_ph_row">
+                <input class="lj_ph_input" id="lj_code_sms" type="text" maxlength="6"
+                       placeholder="请输入验证码" autocomplete="off">
+                <button class="lj_code_btn" id="lj_code_btn">获取验证码</button>
+            </div>
+        </div>
+
+        <!--密码登录表单（默认隐藏）-->
+        <div id="lj_form_pwd" style="display:none;">
+            <div class="lj_ph_row">
+                <span class="lj_ph_zone">+86</span><span class="lj_ph_zone_arrow">▾</span>
+                <input class="lj_ph_input" id="lj_phone_pwd" type="tel" maxlength="11"
+                       placeholder="请输入手机号码" autocomplete="off">
+            </div>
+            <div class="lj_ph_row">
+                <input class="lj_ph_input" id="lj_pwd" type="password"
+                       placeholder="请输入密码" autocomplete="current-password">
+                <span id="lj_pwd_eye" style="cursor:pointer;display:flex;align-items:center;">
+                    <svg class="lj_svg_icon" id="lj_eye_icon"><use href="#lj-eye-off"></use></svg>
+                </span>
+            </div>
+        </div>
+
+        <div class="lj_switch_row" id="lj_switch_row">⇄ 密码登录</div>
+
+        <button class="lj_btn_submit lj_btn_disabled" id="lj_btn_submit" disabled>验证并登录</button>
+    </main>
+
+    <!--页脚：去注册 + 协议 + 三个元素-->
+    <p class="lj_reg_link" style="padding:0 28px;">没有账号？<b onclick="location.href='register.html'">去注册</b></p>
+    <div class="lj_ph_agree">
+        <div class="lj_agree_row" style="padding:0;">
+            <span class="lj_agree_circle" id="lj_agree_circle"></span>
+            <p class="lj_agree_text">我已阅读并同意<b>《用户协议》</b><b>《隐私政策》</b><b>《未成年人个人信息保护规则》</b></p>
+        </div>
+        <div class="lj_foot_icons">
+            <span class="lj_foot_circle lj_foot_circle_wechat" id="lj_foot_wechat"><svg class="lj_svg_icon lj_svg_icon--white"><use href="#lj-wechat"></use></svg></span>
+            <span class="lj_foot_circle lj_foot_circle_more" id="lj_foot_more">⋯</span>
+            <span class="lj_find_pill" id="lj_foot_find">账号找回</span>
+        </div>
+    </div>
+
+    <div class="lj_toast" id="lj_toast"></div>
+
+    <!--本地 SVG 图标雪碧图-->
+    <script src="lj_icons.js"></script>
+
+    <script>
+    /*
+     * 手机号登录页脚本
+     * 功能：验证码 / 密码两种模式切换、手机号与验证码校验、验证码倒计时、
+     *       密码可见性切换、调用登录接口并写入登录态
+     * 接口：POST /api/lj_user/login      密码登录（lj_phone + lj_password）
+     *       POST /api/lj_user/login_sms  验证码登录（lj_phone + lj_code）
+     */
+    (function () {
+        'use strict';
+
+        var lj_$ = function (lj_id) { return document.getElementById(lj_id); };
+        var LJ_API = window.location.protocol === 'file:' ? 'http://localhost:8529' : '';
+        var LJ_PHONE_REG = /^1[3-9]\d{9}$/;
+        var lj_is_pwd_mode = false;
+        var lj_busy = false;
+
+        /* ================= 轻提示 ================= */
+        var lj_timer = null;
+        function lj_toast(lj_msg) {
+            var lj_t = lj_$('lj_toast');
+            lj_t.textContent = lj_msg;
+            lj_t.style.display = 'block';
+            clearTimeout(lj_timer);
+            lj_timer = setTimeout(function () { lj_t.style.display = 'none'; }, 2000);
+        }
+
+        /* ================= 模式切换 ================= */
+        lj_$('lj_switch_row').onclick = function () {
+            lj_is_pwd_mode = !lj_is_pwd_mode;
+            lj_$('lj_form_sms').style.display = lj_is_pwd_mode ? 'none' : 'block';
+            lj_$('lj_form_pwd').style.display = lj_is_pwd_mode ? 'block' : 'none';
+            this.textContent = lj_is_pwd_mode ? '⇄ 验证码登录' : '⇄ 密码登录';
+            lj_$('lj_btn_submit').textContent = lj_is_pwd_mode ? '登录' : '验证并登录';
+            lj_refresh_btn();
+            console.log('切换为' + (lj_is_pwd_mode ? '密码' : '验证码') + '登录');
+        };
+
+        /* ================= 密码可见性切换 ================= */
+        var lj_eye_on = false;
+        lj_$('lj_pwd_eye').onclick = function () {
+            lj_eye_on = !lj_eye_on;
+            lj_$('lj_pwd').type = lj_eye_on ? 'text' : 'password';
+            lj_$('lj_eye_icon').querySelector('use')
+                .setAttribute('href', lj_eye_on ? '#lj-eye' : '#lj-eye-off');
+        };
+
+        /* ================= 按钮可用状态 ================= */
+        function lj_phone_value() {
+            return (lj_is_pwd_mode ? lj_$('lj_phone_pwd') : lj_$('lj_phone_sms')).value.trim();
+        }
+
+        function lj_form_ok() {
+            if (!LJ_PHONE_REG.test(lj_phone_value())) return false;
+            if (lj_is_pwd_mode) {
+                return lj_$('lj_pwd').value.length >= 6;
+            }
+            return /^\d{6}$/.test(lj_$('lj_code_sms').value.trim());
+        }
+
+        function lj_refresh_btn() {
+            var lj_ok = lj_form_ok();
+            var lj_btn = lj_$('lj_btn_submit');
+            lj_btn.disabled = !lj_ok || lj_busy;
+            lj_btn.classList.toggle('lj_btn_disabled', !lj_ok || lj_busy);
+        }
+
+        ['lj_phone_sms', 'lj_phone_pwd', 'lj_pwd', 'lj_code_sms'].forEach(function (lj_id) {
+            lj_$(lj_id).addEventListener('input', lj_refresh_btn);
+        });
+
+        /* ================= 协议勾选 ================= */
+        lj_$('lj_agree_circle').onclick = function () { this.classList.toggle('lj_checked'); };
+
+        /* ================= 获取验证码（60 秒倒计时） ================= */
+        var lj_counting = false;
+        lj_$('lj_code_btn').onclick = function () {
+            var lj_btn = this;
+            if (lj_counting) return;
+
+            if (!LJ_PHONE_REG.test(lj_$('lj_phone_sms').value.trim())) {
+                lj_toast('请先填写正确的手机号');
+                lj_$('lj_phone_sms').focus();
+                return;
+            }
+
+            lj_counting = true;
+            var lj_left = 60;
+            lj_btn.textContent = lj_left + 's 后重发';
+            lj_btn.classList.add('lj_code_disabled');
+            lj_btn.disabled = true;
+            console.log('发送短信验证码（课程演示，固定 123456）');
+            lj_toast('验证码已发送，演示验证码：123456');
+
+            var lj_t = setInterval(function () {
+                lj_left--;
+                lj_btn.textContent = lj_left + 's 后重发';
+                if (lj_left <= 0) {
+                    clearInterval(lj_t);
+                    lj_counting = false;
+                    lj_btn.textContent = '获取验证码';
+                    lj_btn.classList.remove('lj_code_disabled');
+                    lj_btn.disabled = false;
+                }
+            }, 1000);
+        };
+
+        /* ================= 提交登录 ================= */
+        lj_$('lj_btn_submit').onclick = function () {
+            var lj_btn = this;
+
+            if (!LJ_PHONE_REG.test(lj_phone_value())) {
+                lj_toast('请输入正确的 11 位手机号');
+                return;
+            }
+            if (lj_is_pwd_mode && lj_$('lj_pwd').value.length < 6) {
+                lj_toast('请输入密码');
+                return;
+            }
+            if (!lj_is_pwd_mode && !/^\d{6}$/.test(lj_$('lj_code_sms').value.trim())) {
+                lj_toast('请输入 6 位验证码');
+                return;
+            }
+            if (!lj_$('lj_agree_circle').classList.contains('lj_checked')) {
+                lj_toast('请先勾选并同意《用户协议》《隐私政策》');
+                return;
+            }
+
+            var lj_url = lj_is_pwd_mode ? '/api/lj_user/login' : '/api/lj_user/login_sms';
+            var lj_payload = lj_is_pwd_mode
+                ? { lj_phone: lj_phone_value(), lj_password: lj_$('lj_pwd').value }
+                : { lj_phone: lj_phone_value(), lj_code: lj_$('lj_code_sms').value.trim() };
+
+            lj_busy = true;
+            lj_btn.textContent = '登录中…';
+            lj_refresh_btn();
+            console.log('发起请求：POST ' + LJ_API + lj_url, lj_payload);
+
+            fetch(LJ_API + lj_url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(lj_payload)
+            })
+                .then(function (lj_r) { return lj_r.json(); })
+                .then(function (lj_res) {
+                    console.log('登录接口返回：', lj_res);
+
+                    if (lj_res.code !== 0) {
+                        lj_toast(lj_res.msg || '登录失败，请重试');
+                        return;
+                    }
+
+                    var lj_data = lj_res.data || {};
+                    localStorage.setItem('lj_token', lj_data.token || '');
+                    localStorage.setItem('lj_user', JSON.stringify({
+                        id: lj_data.id,
+                        nickname: lj_data.nickname,
+                        avatar: lj_data.avatar
+                    }));
+
+                    lj_toast('欢迎回来，' + (lj_data.nickname || '') );
+                    setTimeout(function () { location.href = 'index.html'; }, 1000);
+                })
+                .catch(function (lj_err) {
+                    console.error('登录请求异常：', lj_err);
+                    lj_toast('登录接口未就绪，请确认后端已启动');
+                })
+                .finally(function () {
+                    lj_busy = false;
+                    lj_btn.textContent = lj_is_pwd_mode ? '登录' : '验证并登录';
+                    lj_refresh_btn();
+                });
+        };
+
+        /* ================= 页脚三个元素 ================= */
+        lj_$('lj_foot_wechat').onclick = function () { lj_toast('演示项目：微信登录暂未接入'); };
+        lj_$('lj_foot_more').onclick = function () { lj_toast('演示项目：更多登录方式敬请期待'); };
+        lj_$('lj_foot_find').onclick = function () { lj_toast('演示项目：请联系客服找回账号'); };
+
+        /* ================= 初始化 ================= */
+        lj_refresh_btn();
+    })();
+    </script>
+</body>
+</html>

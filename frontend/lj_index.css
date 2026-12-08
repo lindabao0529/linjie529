@@ -1,3 +1,13 @@
+/*
+ * 学号：24001010529 姓名：林洁
+ * 文件：仿小红书首页样式 lj_index.css
+ * 课程：高级网页设计I 三级项目
+ * 时间：2026-12-08
+ */
+/* 首页整页黑底（内容不足时下方也不露白） */
+body{
+    background-color:#000;
+}
 /* 顶部导航 黑底 */
 .lj_header{
     display:flex;
@@ -29,21 +39,131 @@
 .lj_header_tab span{
     color:#777777;
 }
-/* 分类标签栏 */
+/* 分类标签栏：横向滚动，选中项放大加粗（仿小红书频道行） */
+.lj_cate_wrap{
+    position:relative;
+    display:flex;
+    align-items:center;
+    background-color:#000;
+}
 .lj_category_tab{
     display:flex;
-    gap:24px;
-    padding:10px 16px;
-    font-size:16px;
+    align-items:center;
+    gap:22px;
+    padding:10px 16px 12px;
+    font-size:15px;
     background-color:#000;
-    overflow-x: auto;
+    overflow-x:auto;
+    white-space:nowrap;
+    flex:1;
+    scrollbar-width:none;
+    transition:all 0.25s;
+}
+.lj_category_tab::-webkit-scrollbar{ display:none; }
+.lj_category_tab span{
+    color:#777777;
+    flex-shrink:0;
+    cursor:pointer;
 }
 .lj_category_tab span.active{
     color:#ffffff;
     font-weight:bold;
+    font-size:18px;      /* 选中频道放大，和原版一致 */
 }
-.lj_category_tab span{
-    color:#777777;
+/* 右侧固定的 ▾ 更多频道按钮：左侧渐变遮罩，避免文字被裁 */
+.lj_cate_more{
+    position:absolute;
+    right:0;
+    top:0;
+    bottom:0;
+    width:44px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    padding-right:14px;
+    color:#bbb;
+    font-size:14px;
+    cursor:pointer;
+    background:linear-gradient(to right, rgba(0,0,0,0), #000 45%);
+}
+/* 更多频道面板 */
+.lj_cate_panel{
+    display:none;
+    position:absolute;
+    right:12px;
+    top:104px;
+    width:250px;
+    background:#1c1c1e;
+    border:1px solid #2a2a2a;
+    border-radius:12px;
+    padding:14px;
+    z-index:30;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);
+    opacity:0;
+    transform:translateY(-6px) scale(0.97);
+    transition:opacity 0.22s ease, transform 0.22s ease;
+}
+.lj_cate_panel.lj_show{
+    display:block;
+    opacity:1;
+    transform:translateY(0) scale(1);
+}
+.lj_cate_panel_title{
+    font-size:12px;
+    color:#888;
+    margin-bottom:10px;
+}
+.lj_cate_panel_list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+.lj_cate_panel_list span{
+    padding:6px 13px;
+    border-radius:14px;
+    background:#2a2a2c;
+    color:#ddd;
+    font-size:13px;
+    cursor:pointer;
+}
+.lj_cate_panel_list span.active{
+    background:#ff2442;
+    color:#fff;
+}
+.lj_cate_panel_tip{
+    font-size:11px;
+    color:#666;
+    margin-top:12px;
+}
+/* 面板底部入口：进入独立频道页 */
+.lj_cate_panel_link{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid #2a2a2c;
+    font-size:12px;
+    color:#ff2442;
+    cursor:pointer;
+}
+/* 频道切换中：卡片区整体不加遮罩，仅用顶部进度提示，保证任何环境下内容都可见 */
+/* 频道切换后卡片由 JS 直接替换，不做透明度过渡，避免动画中断时内容半透明 */
+.lj_card{
+    opacity:1;
+}
+/* 空状态 */
+.lj_empty{
+    background:#000;
+    color:#777;
+    text-align:center;
+    padding:80px 20px;
+    font-size:13px;
+    line-height:2;
+    min-height:60vh;
+}
+.lj_empty b{
+    display:block;
+    color:#aaa;
+    font-size:15px;
+    margin-bottom:6px;
 }
 /* 搜索下拉框 */
 .lj_search_drop {
@@ -77,10 +197,43 @@
 }
 .lj_card{
     overflow:hidden;
+    cursor:pointer;  /* 卡片可点击，跳转笔记详情页 detail.html?id=x */
 }
 .lj_card_img {
     overflow: hidden;  /* 超出容器的图片隐藏，关键！ */
     border-radius:10px;
+    position:relative;   /* 给播放图标、直播角标做定位参照 */
+}
+/* 视频 / 短剧卡片的播放图标：右上角圆形半透明 */
+.lj_card_play{
+    position:absolute;
+    right:8px;
+    top:8px;
+    width:24px;
+    height:24px;
+    line-height:24px;
+    text-align:center;
+    font-size:11px;
+    color:#fff;
+    background:rgba(0,0,0,0.45);
+    border-radius:50%;
+}
+/* 直播卡片的「直播中」角标：左上角 */
+.lj_card_live{
+    position:absolute;
+    left:8px;
+    top:8px;
+    padding:3px 8px;
+    font-size:11px;
+    color:#fff;
+    background:rgba(255,36,66,0.9);
+    border-radius:11px;
+}
+/* 短剧卡片的「全 xx 集｜xx 万播放」 */
+.lj_card_drama{
+    font-size:12px;
+    color:#999;
+    margin:0 4px 6px;
 }
 .lj_card_img img{
     width:100%;

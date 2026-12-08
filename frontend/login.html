@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 登录引导页 时间：2026-12-07-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录｜仿小红书</title>
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_login.css">
+    <link rel="stylesheet" href="lj_icons.css">
+    <style>
+        .iconfont{
+            font-family:"iconfont" !important;
+            font-size:24px;
+            color:#777;
+            font-style:normal;
+            -webkit-font-smoothing:antialiased;
+        }
+        /* 登录引导页没有底部导航，去掉 lj_common.css 给 tabbar 预留的 70px 底边距 */
+        body{ padding-bottom:0; }
+    </style>
+</head>
+<body>
+    <!--页头：左上角关闭（回首页）+ 右上角帮助-->
+    <header class="lj_login_header" style="justify-content:space-between;">
+        <span class="lj_login_close" onclick="location.href='index.html'" title="关闭">✕</span>
+        <span class="lj_login_help">帮助</span>
+    </header>
+
+    <!--主体：CSS 文字 logo（非截图/位图）-->
+    <main class="lj_login_main">
+        <div class="lj_logo_wrap">
+            <h1 class="lj_logo_text">小红书</h1>
+            <p class="lj_logo_sub">登录后展示自己</p>
+        </div>
+    </main>
+
+    <!--页脚区：登录方式 + 协议-->
+    <div class="lj_login_foot">
+        <button class="lj_btn_wechat" id="lj_btn_wechat">
+            <svg class="lj_svg_icon lj_svg_icon--white" style="margin-right:8px;"><use href="#lj-wechat"></use></svg>微信登录（上次登录）
+        </button>
+        <button class="lj_btn_phone" onclick="location.href='login-phone.html'">
+            <span class="lj_phone_icon"></span>手机号登录
+        </button>
+        <button class="lj_login_other">其他登录方式 &gt;</button>
+        <p class="lj_reg_link" style="margin-top:14px;">没有账号？<b onclick="location.href='register.html'">去注册</b></p>
+    </div>
+
+    <!--协议行：圆形复选框，未勾选点登录会提示-->
+    <div class="lj_agree_row">
+        <span class="lj_agree_circle" id="lj_agree_circle"></span>
+        <p class="lj_agree_text">我已阅读并同意<b>《用户协议》</b><b>《隐私政策》</b><b>《未成年人个人信息保护规则》</b></p>
+    </div>
+
+    <div class="lj_toast" id="lj_toast"></div>
+
+    <!--本地 SVG 图标雪碧图-->
+    <script src="lj_icons.js"></script>
+
+    <script>
+        // ===== toast 轻提示 =====
+        function lj_toast(lj_msg) {
+            const lj_t = document.getElementById('lj_toast');
+            lj_t.textContent = lj_msg;
+            lj_t.style.display = 'block';
+            clearTimeout(lj_t.lj_timer);
+            lj_t.lj_timer = setTimeout(function () { lj_t.style.display = 'none'; }, 1800);
+        }
+
+        // ===== 协议圆形复选框 =====
+        const lj_agree_circle = document.getElementById('lj_agree_circle');
+        lj_agree_circle.onclick = function () {
+            this.classList.toggle('lj_checked');
+        };
+        function lj_agree_ok() {
+            return lj_agree_circle.classList.contains('lj_checked');
+        }
+
+        // ===== 登录按钮：未勾选协议给提示；勾选后模拟登录写入 token =====
+        document.getElementById('lj_btn_wechat').onclick = function () {
+            if (!lj_agree_ok()) {
+                lj_toast('请先勾选并同意《用户协议》《隐私政策》');
+                return;
+            }
+            localStorage.setItem('lj_token', 'lj_demo_token_' + Date.now());
+            console.log('微信登录成功，token 已写入 localStorage');
+            lj_toast('登录成功');
+            setTimeout(function () { location.href = 'index.html'; }, 900);
+        };
+        document.querySelector('.lj_login_other').onclick = function () {
+            lj_toast('演示项目：暂无其他登录方式');
+        };
+    </script>
+</body>
+</html>

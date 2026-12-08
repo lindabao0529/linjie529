@@ -1,0 +1,1041 @@
+/*
+ * 学号：24001010529 姓名：林洁 时间：2026-12-08
+ * 文件说明：后台管理端公共样式
+ *           深色主题与前台保持一致，布局为左侧导航 + 右侧内容区
+ *           包含：登录页、仪表盘卡片、数据表格、搜索栏、分页器、弹窗
+ */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: #121212;
+    color: #e6e6e6;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* ================= 登录页 ================= */
+.lj_admin_login_wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 30% 20%, #241016 0%, #121212 55%);
+}
+
+.lj_admin_login_box {
+    width: 360px;
+    background: #1c1c1e;
+    border-radius: 18px;
+    padding: 34px 30px 30px 30px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+}
+
+.lj_admin_login_logo {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.lj_admin_login_logo span {
+    color: #ff2442;
+}
+
+.lj_admin_login_sub {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 26px;
+}
+
+.lj_admin_field {
+    margin-bottom: 15px;
+}
+
+.lj_admin_field label {
+    display: block;
+    font-size: 13px;
+    color: #9a9a9a;
+    margin-bottom: 7px;
+}
+
+.lj_admin_field input,
+.lj_admin_field select,
+.lj_admin_field textarea {
+    width: 100%;
+    background: #262628;
+    border: 1px solid #303032;
+    border-radius: 9px;
+    color: #eee;
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    font-family: inherit;
+}
+
+.lj_admin_field input:focus,
+.lj_admin_field select:focus,
+.lj_admin_field textarea:focus {
+    border-color: #ff2442;
+}
+
+.lj_admin_field textarea {
+    resize: vertical;
+    min-height: 78px;
+}
+
+.lj_admin_hint {
+    font-size: 12px;
+    color: #7a7a7a;
+    margin-top: 10px;
+    line-height: 1.6;
+}
+
+/* ================= 按钮 ================= */
+.lj_admin_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 15px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    cursor: pointer;
+    background: #2a2a2c;
+    color: #e6e6e6;
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.lj_admin_btn:hover {
+    background: #343437;
+}
+
+.lj_admin_btn--primary {
+    background: #ff2442;
+    color: #fff;
+}
+
+.lj_admin_btn--primary:hover {
+    background: #e51e3a;
+}
+
+.lj_admin_btn--danger {
+    background: transparent;
+    border-color: #7a2b36;
+    color: #ff6b7d;
+}
+
+.lj_admin_btn--danger:hover {
+    background: #33141a;
+}
+
+.lj_admin_btn--block {
+    width: 100%;
+    height: 40px;
+    font-size: 14px;
+}
+
+.lj_admin_btn--sm {
+    height: 27px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 7px;
+}
+
+/* ================= 主框架 ================= */
+.lj_admin_layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.lj_admin_side {
+    width: 208px;
+    flex: 0 0 208px;
+    background: #191919;
+    border-right: 1px solid #262628;
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+.lj_admin_brand {
+    font-size: 16px;
+    font-weight: 700;
+    padding: 0 10px 18px 10px;
+}
+
+.lj_admin_brand span {
+    color: #ff2442;
+}
+
+.lj_admin_nav_item {
+    display: block;
+    padding: 11px 12px;
+    border-radius: 9px;
+    color: #a8a8a8;
+    font-size: 14px;
+    margin-bottom: 4px;
+    cursor: pointer;
+}
+
+.lj_admin_nav_item:hover {
+    background: #232325;
+    color: #eee;
+}
+
+.lj_admin_nav_item.on {
+    background: #2a1218;
+    color: #ff5768;
+    font-weight: 600;
+}
+
+.lj_admin_side_bottom {
+    margin-top: auto;
+    padding: 12px 10px 0 10px;
+    border-top: 1px solid #262628;
+    font-size: 12px;
+    color: #777;
+}
+
+.lj_admin_side_bottom a {
+    color: #ff6b7d;
+}
+
+.lj_admin_body {
+    flex: 1;
+    min-width: 0;
+    padding: 22px 26px 40px 26px;
+}
+
+.lj_admin_topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.lj_admin_title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.lj_admin_title small {
+    font-size: 12px;
+    color: #888;
+    font-weight: 400;
+    margin-left: 8px;
+}
+
+.lj_admin_who {
+    font-size: 13px;
+    color: #999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* ================= 仪表盘 ================= */
+.lj_admin_stat_grid {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.lj_admin_stat_card {
+    flex: 1;
+    background: #1c1c1e;
+    border-radius: 14px;
+    padding: 18px 20px;
+    border: 1px solid #262628;
+}
+
+.lj_admin_stat_card p {
+    margin: 0;
+}
+
+.lj_admin_stat_card .name {
+    font-size: 13px;
+    color: #9a9a9a;
+    margin-bottom: 10px;
+}
+
+.lj_admin_stat_card .num {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.lj_admin_stat_card .num.note {
+    color: #ff5768;
+}
+
+.lj_admin_stat_card .num.user {
+    color: #5cc8d8;
+}
+
+.lj_admin_stat_card .num.comment {
+    color: #ffb04d;
+}
+
+.lj_admin_chart_grid {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.lj_admin_chart_card {
+    background: #1c1c1e;
+    border: 1px solid #262628;
+    border-radius: 14px;
+    padding: 16px 18px 10px 18px;
+    flex: 1;
+    min-width: 320px;
+}
+
+.lj_admin_chart_card h3 {
+    margin: 0 0 6px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #dedede;
+}
+
+.lj_admin_chart {
+    width: 100%;
+    height: 280px;
+}
+
+/* ================= 表格 ================= */
+.lj_admin_panel {
+    background: #1c1c1e;
+    border: 1px solid #262628;
+    border-radius: 14px;
+    padding: 16px 18px 18px 18px;
+    overflow-x: auto;
+}
+
+.lj_admin_search {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.lj_admin_search input,
+.lj_admin_search select {
+    background: #262628;
+    border: 1px solid #303032;
+    border-radius: 9px;
+    color: #eee;
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    font-family: inherit;
+    height: 34px;
+}
+
+.lj_admin_search input {
+    width: 230px;
+}
+
+.lj_admin_search input:focus,
+.lj_admin_search select:focus {
+    border-color: #ff2442;
+}
+
+.lj_admin_search .spacer {
+    margin-left: auto;
+}
+
+.lj_admin_table {
+    width: 100%;
+    min-width: 820px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.lj_admin_table th {
+    text-align: left;
+    color: #8f8f8f;
+    font-weight: 500;
+    padding: 10px 10px;
+    border-bottom: 1px solid #2c2c2e;
+    white-space: nowrap;
+}
+
+.lj_admin_table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid #232325;
+    color: #dcdcdc;
+    vertical-align: middle;
+    word-break: break-all;
+}
+
+.lj_admin_table tr:hover td {
+    background: #202022;
+}
+
+.lj_admin_table .col-actions {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.lj_admin_table .col-actions .lj_admin_btn {
+    margin-left: 6px;
+}
+
+.lj_admin_thumb {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+    display: block;
+    background: #2a2a2c;
+}
+
+.lj_admin_tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #2a2a2c;
+    color: #bbb;
+}
+
+.lj_admin_tag--admin {
+    background: #33141a;
+    color: #ff6b7d;
+}
+
+.lj_admin_clip {
+    display: inline-block;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+/* ================= 分页 ================= */
+.lj_admin_pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: #999;
+}
+
+.lj_admin_pager button {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #303032;
+    background: #262628;
+    color: #ccc;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.lj_admin_pager button:hover:not(:disabled) {
+    border-color: #ff2442;
+    color: #fff;
+}
+
+.lj_admin_pager button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.lj_admin_pager button.on {
+    background: #ff2442;
+    border-color: #ff2442;
+    color: #fff;
+}
+
+/* ================= 弹窗 ================= */
+.lj_admin_modal_mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+}
+
+.lj_admin_modal {
+    width: 460px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #1c1c1e;
+    border: 1px solid #303032;
+    border-radius: 16px;
+    padding: 22px 22px 18px 22px;
+    animation: lj_admin_pop 0.22s ease both;
+}
+
+@keyframes lj_admin_pop {
+    from {
+        transform: translateY(12px);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+.lj_admin_modal h3 {
+    margin: 0 0 18px 0;
+    font-size: 16px;
+}
+
+.lj_admin_modal_foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* ================= 提示条 ================= */
+.lj_admin_toast {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 9999;
+    white-space: nowrap;
+    background: #2a2a2c;
+    color: #fff;
+    border: 1px solid #3a3a3c;
+}
+
+.lj_admin_toast.ok {
+    background: #14301a;
+    border-color: #2b5f36;
+    color: #7ee096;
+}
+
+.lj_admin_toast.err {
+    background: #33141a;
+    border-color: #7a2b36;
+    color: #ff8b98;
+}
+
+/* ================= 空状态 ================= */
+.lj_admin_empty {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    padding: 44px 0;
+}
+/* ============================================================
+   2026-12-08 补充：后台响应式与细节美化
+   目的：窗口变窄时侧栏改为顶部横条，内容区不再被挤压；
+        搜索栏弹性排布，表格加斑马纹与吸顶表头
+   ============================================================ */
+
+/* 面板层次感与横向滚动条美化 */
+.lj_admin_panel {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 8px 24px rgba(0, 0, 0, .18);
+}
+
+.lj_admin_panel::-webkit-scrollbar {
+    height: 8px;
+}
+
+.lj_admin_panel::-webkit-scrollbar-thumb {
+    background: #3a3a3c;
+    border-radius: 4px;
+}
+
+.lj_admin_panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* 搜索栏：输入框弹性撑开，按钮不换行 */
+.lj_admin_search input {
+    width: auto;
+    flex: 1 1 220px;
+    min-width: 160px;
+}
+
+.lj_admin_search select {
+    flex: 0 0 auto;
+    max-width: 160px;
+}
+
+.lj_admin_search .lj_admin_btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* 表格：斑马纹 + 表头吸顶 */
+.lj_admin_table tbody tr:nth-child(even) td {
+    background: #1e1e20;
+}
+
+.lj_admin_table tbody tr:nth-child(even):hover td {
+    background: #232326;
+}
+
+.lj_admin_table th {
+    position: sticky;
+    top: 0;
+    background: #1c1c1e;
+    z-index: 2;
+}
+
+/* 操作按钮更紧凑，一行放得下 */
+.lj_admin_table .col-actions .lj_admin_btn {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+/* 封面缩略图加一圈细描边 */
+.lj_admin_thumb {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+/* ================= 窗口 ≤ 980px：侧栏改为顶部横条 ================= */
+@media (max-width: 980px) {
+    .lj_admin_layout {
+        flex-direction: column;
+    }
+
+    .lj_admin_side {
+        width: 100%;
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+        padding: 10px 14px;
+        border-right: none;
+        border-bottom: 1px solid #262628;
+        overflow-x: auto;
+    }
+
+    .lj_admin_brand {
+        padding: 0 12px 0 0;
+        margin: 0;
+        white-space: nowrap;
+        font-size: 15px;
+    }
+
+    .lj_admin_nav_item {
+        margin-bottom: 0;
+        white-space: nowrap;
+        padding: 8px 12px;
+    }
+
+    .lj_admin_side_bottom {
+        margin: 0 0 0 auto;
+        padding: 0 0 0 12px;
+        border-top: none;
+        border-left: 1px solid #262628;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+        /* 窄屏隐藏「当前：xxx」文字节点，只留两个链接 */
+        font-size: 0;
+    }
+
+    .lj_admin_side_bottom a {
+        font-size: 12px;
+    }
+
+    .lj_admin_side_bottom br {
+        display: none;
+    }
+
+    .lj_admin_body {
+        padding: 18px 16px 32px 16px;
+    }
+
+    .lj_admin_table {
+        min-width: 680px;
+    }
+}
+
+/* ================= 窗口 ≤ 640px：标题与搜索栏纵向 ================= */
+@media (max-width: 640px) {
+    .lj_admin_topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .lj_admin_title {
+        font-size: 18px;
+    }
+
+    .lj_admin_title small {
+        display: block;
+        margin: 4px 0 0 0;
+    }
+
+    .lj_admin_search input {
+        flex: 1 1 100%;
+    }
+
+    .lj_admin_search .spacer {
+        display: none;
+    }
+
+    .lj_admin_stat_grid {
+        flex-direction: column;
+    }
+}
+
+/* ========== 窄屏下的笔记表格：隐藏标签列，标题两行显示，保证操作列可见 ========== */
+@media (max-width: 980px) {
+    .lj_admin_table--note {
+        min-width: 0;
+    }
+
+    .lj_admin_table--note th:nth-child(1) { width: 46px !important; }
+    .lj_admin_table--note th:nth-child(2) { width: 56px !important; }
+    .lj_admin_table--note th:nth-child(4) { width: 68px !important; }
+    .lj_admin_table--note th:nth-child(6) { width: 96px !important; }
+    .lj_admin_table--note th:nth-child(7) { width: 112px !important; }
+
+    /* 第 5 列为「标签」，窗口窄时隐藏，避免挤掉操作按钮 */
+    .lj_admin_table--note th:nth-child(5),
+    .lj_admin_table--note td:nth-child(5) {
+        display: none;
+    }
+
+    /* 标题改为最多两行，不再单行截断 */
+    .lj_admin_table--note .lj_admin_clip {
+        max-width: none;
+        white-space: normal;
+        word-break: break-all;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    /* 用户表与评论表同理，去掉最小宽度，靠列宽压缩 */
+    .lj_admin_table {
+        min-width: 0;
+    }
+}
+
+/* ========== 细节收尾：宽屏输入框限宽、品牌小字间留空 ========== */
+.lj_admin_search input {
+    max-width: 420px;
+}
+
+.lj_admin_brand small {
+    display: inline-block;
+    margin-left: 6px;
+}
+
+/* ========== 窄屏下的评论表格：隐藏「所属笔记」「点赞」，评论内容两行显示 ========== */
+@media (max-width: 980px) {
+    .lj_admin_table--comment {
+        min-width: 0;
+    }
+
+    .lj_admin_table--comment th:nth-child(1) { width: 46px !important; }
+    .lj_admin_table--comment th:nth-child(4) { width: 84px !important; }
+    .lj_admin_table--comment th:nth-child(6) { width: 92px !important; }
+    .lj_admin_table--comment th:nth-child(7) { width: 112px !important; }
+
+    .lj_admin_table--comment th:nth-child(3),
+    .lj_admin_table--comment td:nth-child(3),
+    .lj_admin_table--comment th:nth-child(5),
+    .lj_admin_table--comment td:nth-child(5) {
+        display: none;
+    }
+
+    .lj_admin_table--comment .lj_admin_clip {
+        max-width: none;
+        white-space: normal;
+        word-break: break-all;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+}
+
+/* 搜索栏在窄屏下允许输入框收缩，避免整行溢出 */
+@media (max-width: 980px) {
+    .lj_admin_search input {
+        flex: 1 1 140px;
+        min-width: 120px;
+    }
+}
+
+/* 评论表格窄屏列宽微调：时间与评论人不折行 */
+@media (max-width: 980px) {
+    .lj_admin_table--comment th:nth-child(4) { width: 96px !important; }
+    .lj_admin_table--comment th:nth-child(6) { width: 104px !important; }
+
+    .lj_admin_table--comment td:nth-child(4),
+    .lj_admin_table--comment td:nth-child(6) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* ========== 窄屏下的用户表格：隐藏「角色」列，昵称与手机号单行省略 ========== */
+@media (max-width: 980px) {
+    .lj_admin_table--user {
+        min-width: 0;
+    }
+
+    .lj_admin_table--user th:nth-child(1) { width: 46px !important; }
+    .lj_admin_table--user th:nth-child(2) { width: 56px !important; }
+    .lj_admin_table--user th:nth-child(4) { width: 106px !important; }
+    .lj_admin_table--user th:nth-child(6) { width: 112px !important; }
+
+    /* 第 5 列为「角色」，窗口窄时隐藏，把宽度让给昵称 */
+    .lj_admin_table--user th:nth-child(5),
+    .lj_admin_table--user td:nth-child(5) {
+        display: none;
+    }
+
+    .lj_admin_table--user td:nth-child(3),
+    .lj_admin_table--user td:nth-child(4) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* ========== 更窄窗口（≤720px）：搜索栏输入独占一行，按钮缩小 ========== */
+@media (max-width: 720px) {
+    .lj_admin_search input {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .lj_admin_search .lj_admin_btn {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+
+    .lj_admin_title {
+        font-size: 19px;
+    }
+
+    .lj_admin_who {
+        font-size: 12px;
+    }
+}
+
+/* ========== 修正：窄屏单元格 padding 与表格最小宽度，避免列被压塌 ========== */
+.lj_admin_table td {
+    overflow: hidden;
+}
+
+@media (max-width: 980px) {
+    .lj_admin_table th,
+    .lj_admin_table td {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+}
+
+@media (max-width: 720px) {
+    .lj_admin_table th,
+    .lj_admin_table td {
+        padding-left: 6px;
+        padding-right: 6px;
+        font-size: 12px;
+    }
+
+    /* 给各表一个安全最小宽度：宁可横向滚动，也不要把列压成竖排文字 */
+    .lj_admin_table--note {
+        min-width: 468px;
+    }
+
+    .lj_admin_table--user {
+        min-width: 430px;
+    }
+
+    .lj_admin_table--comment {
+        min-width: 460px;
+    }
+
+    /* 笔记表再让出「分类」列，标题能显示更多字 */
+    .lj_admin_table--note th:nth-child(4),
+    .lj_admin_table--note td:nth-child(4) {
+        display: none;
+    }
+
+    .lj_admin_pager {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .lj_admin_thumb {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+/* ========== 操作列固定：横向滚动时「编辑/删除」始终停在右侧可见 ========== */
+@media (max-width: 980px) {
+    .lj_admin_table th.col-actions,
+    .lj_admin_table td.col-actions {
+        position: sticky;
+        right: 0;
+        background: #1c1c1e;
+        box-shadow: -8px 0 12px rgba(0, 0, 0, .45);
+        z-index: 2;
+    }
+
+    .lj_admin_table th.col-actions {
+        z-index: 3;
+    }
+
+    .lj_admin_table tbody tr:nth-child(even) td.col-actions {
+        background: #1e1e20;
+    }
+
+    .lj_admin_table tbody tr:hover td.col-actions {
+        background: #232326;
+    }
+}
+
+/* 再收一点最小宽度，减少不必要的横向滚动 */
+@media (max-width: 720px) {
+    .lj_admin_table--note { min-width: 440px; }
+    .lj_admin_table--user { min-width: 408px; }
+    .lj_admin_table--comment { min-width: 430px; }
+}
+
+/* ========== 最终窄屏列宽（≤720px）：压缩到恰好铺满容器，不滚动、不遮挡 ========== */
+@media (max-width: 720px) {
+    .lj_admin_table,
+    .lj_admin_table--note,
+    .lj_admin_table--user,
+    .lj_admin_table--comment {
+        min-width: 0;
+    }
+
+    .lj_admin_table th,
+    .lj_admin_table td {
+        padding: 9px 4px;
+        font-size: 12px;
+    }
+
+    .lj_admin_thumb {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+    }
+
+    .lj_admin_table .col-actions .lj_admin_btn {
+        padding: 3px 6px;
+        font-size: 11px;
+    }
+
+    /* 笔记表 */
+    .lj_admin_table--note th:nth-child(1) { width: 34px !important; }
+    .lj_admin_table--note th:nth-child(2) { width: 46px !important; }
+    .lj_admin_table--note th:nth-child(6) { width: 88px !important; }
+    .lj_admin_table--note th:nth-child(7) { width: 100px !important; }
+
+    /* 用户表 */
+    .lj_admin_table--user th:nth-child(1) { width: 34px !important; }
+    .lj_admin_table--user th:nth-child(2) { width: 46px !important; }
+    .lj_admin_table--user th:nth-child(4) { width: 96px !important; }
+    .lj_admin_table--user th:nth-child(6) { width: 100px !important; }
+
+    /* 评论表 */
+    .lj_admin_table--comment th:nth-child(1) { width: 34px !important; }
+    .lj_admin_table--comment th:nth-child(4) { width: 74px !important; }
+    .lj_admin_table--comment th:nth-child(6) { width: 86px !important; }
+    .lj_admin_table--comment th:nth-child(7) { width: 100px !important; }
+}
+
+/* 强制表格铺满容器，确保弹性列（标题/昵称/评论内容）不被压成 0 */
+@media (max-width: 980px) {
+    .lj_admin_table {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+}
+
+/* ========== 窄屏改用自动表格布局：列宽由内容决定，不再被压成 0 ========== */
+@media (max-width: 980px) {
+    .lj_admin_table {
+        table-layout: auto;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .lj_admin_table th,
+    .lj_admin_table td {
+        width: auto !important;
+        white-space: nowrap;
+    }
+
+    .lj_admin_table .lj_admin_clip {
+        display: inline-block;
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: bottom;
+    }
+
+    /* 标题 / 评论内容：仍单行省略，但给足 180px */
+    .lj_admin_table--note .lj_admin_clip,
+    .lj_admin_table--comment .lj_admin_clip {
+        max-width: 180px;
+    }
+
+    .lj_admin_table td.col-actions {
+        white-space: nowrap;
+    }
+}
+
+/* ========== ≤720px：只保留关键列，四列正好放下，无需横向滚动 ========== */
+@media (max-width: 720px) {
+    .lj_admin_table--note th:nth-child(6),
+    .lj_admin_table--note td:nth-child(6),
+    .lj_admin_table--user th:nth-child(4),
+    .lj_admin_table--user td:nth-child(4),
+    .lj_admin_table--comment th:nth-child(6),
+    .lj_admin_table--comment td:nth-child(6) {
+        display: none;
+    }
+
+    .lj_admin_table .lj_admin_clip,
+    .lj_admin_table--note .lj_admin_clip,
+    .lj_admin_table--comment .lj_admin_clip {
+        max-width: 140px;
+    }
+}
+
+/* 标题/评论内容在四列布局下再放宽一点 */
+@media (max-width: 720px) {
+    .lj_admin_table--note .lj_admin_clip { max-width: 170px; }
+}

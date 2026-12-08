@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 收藏页 favorites.html 时间：2026-12-08-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的收藏｜仿小红书</title>
+    <!--本地字体图标-->
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <!--公共样式 + 收藏页专属样式-->
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_favorites.css">
+</head>
+<body>
+    <!--页头：左 < 返回 + 居中标题 + 右侧清空-->
+    <header class="lj_fav_header">
+        <span class="lj_fav_back" onclick="history.length > 1 ? history.back() : location.href='mine.html'">&lt;</span>
+        <span class="lj_fav_title">我的收藏</span>
+        <span class="lj_fav_clear" id="lj_fav_clear">清空</span>
+    </header>
+
+    <!--统计条：显示本地收藏数量与提示-->
+    <div class="lj_fav_stat" id="lj_fav_stat">
+        <span id="lj_fav_count">共 0 篇收藏</span>
+        <span class="lj_fav_tip">数据来自本地存储 + 笔记接口</span>
+    </div>
+
+    <!--收藏列表：双列瀑布流-->
+    <main class="lj_fav_wrap">
+        <div class="lj_fav_grid" id="lj_fav_grid"></div>
+
+        <!--加载中-->
+        <div class="lj_fav_state" id="lj_fav_loading">
+            <span class="lj_fav_spinner"></span>
+            <p>正在加载收藏…</p>
+        </div>
+
+        <!--空状态-->
+        <div class="lj_fav_state" id="lj_fav_empty" style="display:none;">
+            <div class="lj_fav_empty_icon">📁</div>
+            <p class="lj_fav_empty_title">还没有收藏任何笔记</p>
+            <p class="lj_fav_empty_sub">在详情页点击右下角的 ☆ 就能收藏到这里</p>
+            <button class="lj_fav_empty_btn" onclick="location.href='index.html'">去首页逛逛</button>
+        </div>
+
+        <!--加载失败-->
+        <div class="lj_fav_state" id="lj_fav_error" style="display:none;">
+            <div class="lj_fav_empty_icon">⚠️</div>
+            <p class="lj_fav_empty_title">收藏加载失败</p>
+            <p class="lj_fav_empty_sub" id="lj_fav_error_msg">请检查后端服务是否已启动</p>
+            <button class="lj_fav_empty_btn" id="lj_fav_retry">重新加载</button>
+        </div>
+    </main>
+
+    <!--页脚：项目信息-->
+    <footer class="lj_fav_footer">
+        <p>仿小红书 · 高级网页设计I 三级项目</p>
+        <p>收藏记录保存在浏览器本地存储中</p>
+    </footer>
+
+    <!--底部轻提示-->
+    <div class="lj_toast" id="lj_toast"></div>
+
+<script>
+/* ============================================================
+   收藏页脚本
+   1) 详情页点收藏时写入 localStorage 键 lj_collect_<笔记id>
+   2) 本页扫描这些键拿到 id 集合，再调 /api/lj_notes 取真实笔记数据
+   3) 支持在卡片上取消收藏，数量与空态随之更新
+   ============================================================ */
+
+var LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+var LJ_KEY_PREFIX = 'lj_collect_';
+
+var lj_state = {
+    ids: [],        // 收藏的笔记 id（数字，倒序）
+    notes: [],      // 接口返回的笔记对象
+    all: []         // 接口返回的完整列表，用于本地过滤
+};
+
+/* ===== 读取本地收藏 id ===== */
+function lj_read_ids() {
+    var lj_ids = [];
+    try {
+        for (var lj_i = 0; lj_i < localStorage.length; lj_i++) {
+            var lj_k = localStorage.key(lj_i);
+            if (lj_k && lj_k.indexOf(LJ_KEY_PREFIX) === 0 && localStorage.getItem(lj_k) === '1') {
+                var lj_id = parseInt(lj_k.slice(LJ_KEY_PREFIX.length), 10);
+                if (!isNaN(lj_id) && lj_ids.indexOf(lj_id) === -1) lj_ids.push(lj_id);
+            }
+        }
+    } catch (lj_err) {}
+    // 新收藏的排前面
+    return lj_ids.sort(function (lj_a, lj_b) { return lj_b - lj_a; });
+}
+
+/* ===== 取消单条收藏 ===== */
+function lj_remove_id(lj_id) {
+    try { localStorage.removeItem(LJ_KEY_PREFIX + lj_id); } catch (lj_err) {}
+    lj_state.ids = lj_state.ids.filter(function (lj_x) { return lj_x !== lj_id; });
+}
+
+/* ===== 转义 ===== */
+function lj_esc(lj_str) {
+    return String(lj_str == null ? '' : lj_str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* ===== toast ===== */
+var lj_toast_timer = null;
+function lj_toast(lj_msg) {
+    var lj_t = document.getElementById('lj_toast');
+    lj_t.textContent = lj_msg;
+    lj_t.classList.add('show');
+    clearTimeout(lj_toast_timer);
+    lj_toast_timer = setTimeout(function () { lj_t.classList.remove('show'); }, 1800);
+}
+
+/* ===== 三种状态切换 ===== */
+function lj_show_state(lj_which) {
+    document.getElementById('lj_fav_loading').style.display = lj_which === 'loading' ? 'flex' : 'none';
+    document.getElementById('lj_fav_empty').style.display = lj_which === 'empty' ? 'flex' : 'none';
+    document.getElementById('lj_fav_error').style.display = lj_which === 'error' ? 'flex' : 'none';
+    document.getElementById('lj_fav_grid').style.display = lj_which === 'list' ? 'block' : 'none';
+    document.getElementById('lj_fav_stat').style.display = lj_which === 'error' ? 'none' : 'flex';
+}
+
+/* ===== 渲染网格 ===== */
+function lj_render() {
+    var lj_all = lj_state.all;
+    var lj_map = {};
+    lj_all.forEach(function (lj_n) { lj_map[lj_n.id] = lj_n; });
+
+    // 按收藏 id 顺序取笔记，接口里查不到的（可能已删除）直接跳过
+    var lj_list = [];
+    lj_state.ids.forEach(function (lj_id) {
+        if (lj_map[lj_id]) lj_list.push(lj_map[lj_id]);
+    });
+    lj_state.notes = lj_list;
+
+    document.getElementById('lj_fav_count').textContent = '共 ' + lj_list.length + ' 篇收藏';
+
+    if (lj_list.length === 0) {
+        lj_show_state('empty');
+        document.getElementById('lj_fav_grid').innerHTML = '';
+        return;
+    }
+
+    // 三种图片比例按 id 取余错落，形成瀑布流
+    var lj_html = lj_list.map(function (lj_n) {
+        var lj_ratio = ['lj_fav_sq', 'lj_fav_tall', 'lj_fav_wide'][lj_n.id % 3];
+        return '<div class="lj_fav_card" data-id="' + lj_n.id + '">' +
+            '<div class="lj_fav_cover ' + lj_ratio + '">' +
+                '<img src="' + lj_esc(lj_n.img) + '" alt="' + lj_esc(lj_n.title) + '" loading="lazy">' +
+                '<span class="lj_fav_del" data-del="' + lj_n.id + '" title="取消收藏">✕</span>' +
+            '</div>' +
+            '<p class="lj_fav_title">' + lj_esc(lj_n.title) + '</p>' +
+            '<div class="lj_fav_meta">' +
+                '<span class="lj_fav_author">' + lj_esc(lj_n.author || '佚名') + '</span>' +
+                '<span class="lj_fav_like">♡ ' + (lj_n.likeNum || 0) + '</span>' +
+            '</div>' +
+        '</div>';
+    }).join('');
+
+    document.getElementById('lj_fav_grid').innerHTML = lj_html;
+    lj_show_state('list');
+
+    // 卡片点击跳详情
+    document.querySelectorAll('.lj_fav_card').forEach(function (lj_card) {
+        lj_card.onclick = function (lj_e) {
+            if (lj_e.target.classList.contains('lj_fav_del')) return;
+            location.href = 'detail.html?id=' + lj_card.getAttribute('data-id');
+        };
+    });
+
+    // 取消收藏按钮
+    document.querySelectorAll('.lj_fav_del').forEach(function (lj_btn) {
+        lj_btn.onclick = function (lj_e) {
+            lj_e.stopPropagation();
+            var lj_id = parseInt(lj_btn.getAttribute('data-del'), 10);
+            lj_remove_id(lj_id);
+            lj_render();
+            lj_toast('已取消收藏，可在详情页重新收藏');
+        };
+    });
+}
+
+/* ===== 拉取笔记数据 ===== */
+function lj_load() {
+    lj_state.ids = lj_read_ids();
+
+    if (lj_state.ids.length === 0) {
+        document.getElementById('lj_fav_count').textContent = '共 0 篇收藏';
+        lj_show_state('empty');
+        return;
+    }
+
+    lj_show_state('loading');
+    // pageSize 取大一些，一次取回全部笔记再按收藏 id 过滤
+    fetch(LJ_API + '/api/lj_notes?page=1&pageSize=100')
+        .then(function (lj_res) { return lj_res.json(); })
+        .then(function (lj_json) {
+            if (!lj_json || lj_json.code !== 0 || !lj_json.data) {
+                throw new Error(lj_json && lj_json.msg ? lj_json.msg : '接口返回异常');
+            }
+            lj_state.all = lj_json.data.list || [];
+            lj_render();
+        })
+        .catch(function (lj_err) {
+            document.getElementById('lj_fav_error_msg').textContent =
+                '请求 /api/lj_notes 失败：' + (lj_err.message || '未知错误');
+            lj_show_state('error');
+        });
+}
+
+/* ===== 初始化 ===== */
+document.getElementById('lj_fav_retry').onclick = function () { lj_load(); };
+
+document.getElementById('lj_fav_clear').onclick = function () {
+    if (lj_state.ids.length === 0) {
+        lj_toast('当前没有可清空的收藏');
+        return;
+    }
+    if (!confirm('确定清空全部 ' + lj_state.ids.length + ' 篇收藏吗？')) return;
+    lj_state.ids.forEach(function (lj_id) { lj_remove_id(lj_id); });
+    lj_state.ids = [];
+    lj_render();
+    lj_toast('已清空收藏');
+};
+
+lj_load();
+</script>
+</body>
+</html>

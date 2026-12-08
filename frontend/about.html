@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 关于页面 about.html 时间：2026-12-08-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>关于我们｜仿小红书</title>
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_settings.css">
+    <link rel="stylesheet" href="lj_about.css">
+</head>
+<body>
+
+    <!--页头：左 < 返回 + 居中标题-->
+    <header class="lj_set_header">
+        <span class="lj_set_back" onclick="history.back()">&lt;</span>
+        <span class="lj_set_title">关于我们</span>
+    </header>
+
+    <main class="lj_set_wrap">
+
+        <!--品牌区：Logo + 名称 + 版本-->
+        <div class="lj_about_brand">
+            <div class="lj_about_logo">小红书</div>
+            <p class="lj_about_name">仿小红书 · AI 发布助手</p>
+            <p class="lj_about_ver">版本 1.0.0　更新于 2026-12-08</p>
+        </div>
+
+        <!--项目信息-->
+        <div class="lj_set_group">
+            <div class="lj_set_row">
+                <span class="lj_set_text">课程名称</span>
+                <span class="lj_set_value">高级网页设计I</span>
+            </div>
+            <div class="lj_set_row">
+                <span class="lj_set_text">项目类型</span>
+                <span class="lj_set_value">三级项目</span>
+            </div>
+            <div class="lj_set_row">
+                <span class="lj_set_text">作者</span>
+                <span class="lj_set_value">林洁　24001010529</span>
+            </div>
+            <div class="lj_set_row">
+                <span class="lj_set_text">技术栈</span>
+                <span class="lj_set_value">HTML / CSS / JS + Node.js + MySQL</span>
+            </div>
+            <div class="lj_set_row">
+                <span class="lj_set_text">智能模型</span>
+                <span class="lj_set_value">Qwen3-VL-8B-Instruct</span>
+            </div>
+        </div>
+
+        <!--功能规模-->
+        <div class="lj_set_group">
+            <div class="lj_set_row">
+                <span class="lj_set_text">前台页面</span>
+                <span class="lj_set_value">16 个</span>
+            </div>
+            <div class="lj_set_row">
+                <span class="lj_set_text">后台页面</span>
+                <span class="lj_set_value">5 个</span>
+            </div>
+            <div class="lj_set_row">
+                <span class="lj_set_text">接口数量</span>
+                <span class="lj_set_value">前台 8 个 / 后台 14 个</span>
+            </div>
+            <div class="lj_set_row">
+                <span class="lj_set_text">数据表</span>
+                <span class="lj_set_value">lj_note / lj_user / lj_comment</span>
+            </div>
+        </div>
+
+        <!--协议与帮助-->
+        <div class="lj_set_group">
+            <div class="lj_set_row" onclick="lj_about_tip('用户协议为课程演示内容')">
+                <span class="lj_set_text">用户协议</span>
+                <span class="lj_set_value">›</span>
+            </div>
+            <div class="lj_set_row" onclick="lj_about_tip('隐私政策为课程演示内容')">
+                <span class="lj_set_text">隐私政策</span>
+                <span class="lj_set_value">›</span>
+            </div>
+            <div class="lj_set_row" onclick="location.href='settings.html'">
+                <span class="lj_set_text">帮助与客服</span>
+                <span class="lj_set_value">›</span>
+            </div>
+        </div>
+
+        <p class="lj_about_copy">
+            本项目为《高级网页设计I》课程教学演示作品<br>
+            页面结构参考小红书 App，与小红书官方无任何关联
+        </p>
+    </main>
+
+    <!--轻提示-->
+    <div class="lj_toast" id="lj_toast"></div>
+
+    <script>
+        /* 学号：24001010529 姓名：林洁 关于页面交互 about.html 时间：2026-12-08
+           功能：底部轻提示统一由 lj_about_tip 输出，2 秒后自动隐藏 */
+        function lj_about_tip(msg) {
+            var box = document.getElementById('lj_toast');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.add('lj_toast_show');
+            clearTimeout(window.lj_about_timer);
+            window.lj_about_timer = setTimeout(function () {
+                box.classList.remove('lj_toast_show');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

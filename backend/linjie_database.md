@@ -1,4 +1,4 @@
-# yuan_database.md · 数据库文档（仅凭本文档即可重建整个数据库）
+# linjie_database.md · 数据库文档（仅凭本文档即可重建整个数据库）
 
 > 数据库：MySQL 8.0（本机实测 8.0.30）　库名：xhs_llm　字符集 utf8mb4
 > 连接参数存放于 backend/.env（DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME），
@@ -97,3 +97,116 @@ INSERT INTO note (user_id, title, content, img, tags, category, ocr_text, confid
 5. `cd backend && npm i && node server.js`，访问 <http://localhost:8529/> 验证首页出现 10 条笔记。
 
 | 建档时间：2026-12-05（数据层由 notes.json 迁移到 MySQL 8.0）
+
+---
+
+## 五、2026-12-07 追加：user 表升级（注册 / 登录功能）
+
+注册页与登录页需要手机号和密码字段，在原有表结构上针对已有库执行以下 SQL（本机已执行）：
+
+```sql
+-- 1) 手机号（登录账号，唯一）
+ALTER TABLE user
+  ADD COLUMN phone VARCHAR(20) DEFAULT NULL COMMENT '手机号，登录账号' AFTER avatar;
+
+-- 2) 密码（scrypt 加盐哈希，格式 scrypt$盐$哈希，库中不存明文）
+ALTER TABLE user
+  ADD COLUMN password VARCHAR(255) DEFAULT NULL COMMENT 'scrypt盐哈希，不存明文' AFTER phone;
+
+-- 3) 手机号唯一索引
+ALTER TABLE user ADD UNIQUE KEY uk_lj_user_phone (phone);
+```
+
+升级后 user 表字段：
+
+| 字段 | 类型 | 键 | 说明 |
+|---|---|---|---|
+| id | INT | PRI | 自增主键 |
+| nickname | VARCHAR(50) | | 昵称，注册时校验唯一性 |
+| avatar | VARCHAR(255) | | 头像相对路径 |
+| phone | VARCHAR(20) | UNI | 手机号，登录账号，唯一 |
+| password | VARCHAR(255) | | `scrypt$盐$哈希`，104 字符，不存明文 |
+
+> 说明：原有 5 条测试用户的 phone 与 password 为 NULL，不影响既有的笔记列表与详情；
+> 新注册用户由 `/api/lj_user/register` 写入，密码经 `crypto.scryptSync` 加盐哈希，
+> 登录时用 `crypto.timingSafeEqual` 比对，数据库与接口响应中均不出现明文密码。
+
+---
+
+## 六、2026-12-08 追加：表名规范化与第三实体
+
+### 6.1 表名变更
+
+按评分要求「表名以本人姓或名拼音开头」，两张旧表已改名（结构不变，数据保留）：
+
+```sql
+RENAME TABLE note TO lj_note, user TO lj_user;
+```
+
+前端页面与接口路径不受影响，只有 SQL 里的表名变化。上文第一至五节里的 `user` / `note` 一律读作 `lj_user` / `lj_note`。
+
+### 6.2 lj_user 增加角色字段
+
+```sql
+ALTER TABLE lj_user ADD COLUMN role TINYINT NOT NULL DEFAULT 0;
+```
+
+`role = 0` 普通用户，`role = 1` 管理员。只有 `role = 1` 的账号可以登录后台（`/api/lj_admin/login`）。
+
+### 6.3 第三实体：评论表 lj_comment
+
+```sql
+CREATE TABLE IF NOT EXISTS lj_comment (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  note_id     INT NOT NULL,
+  user_id     INT NOT NULL,
+  content     VARCHAR(500) NOT NULL,
+  like_num    INT NOT NULL DEFAULT 0,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY lj_idx_note (note_id),
+  KEY lj_idx_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+字段说明：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | INT | 主键，自增 |
+| note_id | INT | 所属笔记 id，对应 lj_note.id |
+| user_id | INT | 评论人 id，对应 lj_user.id |
+| content | VARCHAR(500) | 评论内容 |
+| like_num | INT | 点赞数，默认 0 |
+| create_time | DATETIME | 评论时间，默认当前时间 |
+
+不建外键约束，改为普通索引 + 应用层维护：删除笔记或用户时，控制器会先清理对应评论，避免出现孤儿数据。
+
+### 6.4 三张表的关系
+
+```text
+lj_user (1) ──< (n) lj_note      一个用户发布多条笔记（lj_note.user_id）
+lj_user (1) ──< (n) lj_comment   一个用户发表多条评论（lj_comment.user_id）
+lj_note (1) ──< (n) lj_comment   一条笔记下有多条评论（lj_comment.note_id）
+```
+
+### 6.5 初始化脚本
+
+| 脚本 | 作用 |
+| --- | --- |
+| `scripts/lj_init_admin.js` | 建 lj_comment 表、给 lj_user 加 role、创建管理员账号、插入演示评论 |
+| `scripts/lj_scatter_time.js` | 把演示笔记的发布时间分散到最近 7 天，让仪表盘趋势图有正常起伏 |
+| `scripts/lj_seed_channels.js` | 插入视频 / 直播 / 短剧等频道的演示笔记 |
+
+执行方式（在 backend 目录下）：
+
+```bash
+node scripts/lj_init_admin.js
+```
+
+### 6.6 当前数据量
+
+| 表 | 条数 |
+| --- | --- |
+| lj_note | 23 |
+| lj_user | 6（含 1 个管理员） |
+| lj_comment | 8 |

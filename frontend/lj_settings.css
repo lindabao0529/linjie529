@@ -1,0 +1,113 @@
+/*
+学号：24001010529 姓名：林洁 时间：2026-12-07
+lj_settings.css 设置页专属样式（公共样式见 lj_common.css）
+配色规范：背景 #121212，卡片 #1c1c1e，分割线 #2a2a2a，主色 #ff2442，正文 #fff，次要文字 #999
+图标为 unicode 字形 + CSS 灰度滤镜，未使用任何截图/位图
+*/
+
+body{
+    background:#121212;
+}
+
+/* 页头：返回 + 居中标题 */
+.lj_set_header{
+    display:flex;
+    align-items:center;
+    padding:14px 16px;
+}
+.lj_set_back{
+    font-size:22px;
+    color:#fff;
+    cursor:pointer;
+    padding:2px 6px;
+}
+.lj_set_title{
+    flex:1;
+    text-align:center;
+    color:#fff;
+    font-size:18px;
+    font-weight:bold;
+    /* 抵消返回箭头宽度，让标题视觉居中 */
+    margin-right:28px;
+}
+
+/* 设置主体 */
+.lj_set_wrap{
+    max-width:375px;
+    margin:0 auto;
+    padding:6px 12px 40px;
+}
+
+/* 深色圆角卡片组 */
+.lj_set_group{
+    background:#1c1c1e;
+    border-radius:14px;
+    margin-bottom:14px;
+    overflow:hidden;
+}
+/* 组内行：图标 + 文字 + 右侧值/箭头 */
+.lj_set_row{
+    display:flex;
+    align-items:center;
+    padding:0 16px;
+    height:54px;
+    cursor:pointer;
+}
+/* 行间细分隔线（最后一行不加） */
+.lj_set_row + .lj_set_row{
+    border-top:1px solid #2a2a2a;
+}
+.lj_set_icon{
+    width:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-right:12px;
+    /* 图标颜色由 lj_svg_icon--row 控制，无需滤镜 */
+}
+.lj_set_text{
+    flex:1;
+    color:#fff;
+    font-size:15px;
+}
+.lj_set_value{
+    color:#999;
+    font-size:13px;
+    margin-right:6px;
+}
+.lj_set_arrow{
+    color:#666;
+    font-size:14px;
+}
+
+/* 第四组：切换账号 / 退出登录，居中文字 */
+.lj_set_action{
+    text-align:center;
+    color:#fff;
+    font-size:15px;
+    height:52px;
+    line-height:52px;
+    cursor:pointer;
+}
+.lj_set_action + .lj_set_action{
+    border-top:1px solid #2a2a2a;
+}
+.lj_set_action.lj_set_logout{
+    color:#ccc;
+}
+
+/* 最底部协议链接 */
+.lj_set_links{
+    text-align:center;
+    padding:18px 0 6px;
+}
+.lj_set_links p{
+    color:#666;
+    font-size:12px;
+    line-height:2;
+}
+.lj_set_links b{
+    color:#999;
+    font-weight:normal;
+    cursor:pointer;
+}

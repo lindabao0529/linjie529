@@ -53,17 +53,17 @@
         </div>
     </div>
 
-    <!--上方三个功能模块-->
+    <!--上方三个功能模块：点击进入通知页对应分类-->
     <div class="msg-top-func">
-        <div class="msg-func-item">
+        <div class="msg-func-item" onclick="location.href='notice.html?type=like'">
             <div class="msg-func-icon">❤️</div>
             <div class="msg-func-text">赞和收藏</div>
         </div>
-        <div class="msg-func-item">
+        <div class="msg-func-item" onclick="location.href='notice.html?type=follow'">
             <div class="msg-func-icon">👤</div>
             <div class="msg-func-text">新增关注</div>
         </div>
-        <div class="msg-func-item">
+        <div class="msg-func-item" onclick="location.href='notice.html?type=comment'">
             <div class="msg-func-icon">💬</div>
             <div class="msg-func-text">评论和@</div>
         </div>
@@ -99,7 +99,7 @@
             <i class="iconfont icon-shiji"></i>
             <span>市集</span>
         </div>
-        <div class="lj_tab_item">
+        <div class="lj_tab_item" onclick="location.href='publish.html'">
             <i class="iconfont icon-jiahao"></i>
         </div>
         <div class="lj_tab_item active">
@@ -120,6 +120,7 @@
             this.classList.add('active');
             if (idx === 0) location.href = "index.html";
             if (idx === 1) location.href = "shiji.html";
+            if (idx === 2) location.href = "publish.html";
             if (idx === 3) location.href = "message.html";
             if (idx === 4) location.href = "mine.html";
         }

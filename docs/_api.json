@@ -1,0 +1,22 @@
+{
+  "GET /api/lj_notes?page=1&pageSize=2": {
+    "body": "{\"code\":0,\"msg\":\"查询成功\",\"data\":{\"total\":23,\"page\":1,\"pageSize\":2,\"totalPage\":12,\"category\":\"\",\"keyword\":\"\",\"list\":[{\"id\":34,\"title\":\"秋冬显白奶茶色\",\"content\":\"秋冬显白奶茶色（演示数据：美甲频道）\",\"img\":\"./img/lj_nail2.jpg\",\"tags\":[\"美甲\",\"显白\"],\"category\":\"美甲\",\"ocr_text\":\"\",\"confidence\":0,\"need_review\":false,\"author\":\"满一玛玛\",\"avatar\":\"./img/avatar1.jpg\",\"likeNum\":\"1457\",\"createTime\":\"2026-12-08T05:34:00.000Z\"},{\"id\":33,\"title\":\"短甲也能做的猫眼\",\"content\":\"短甲也能做的猫眼（演示数据：美甲频道）\",\"img\":\"./img/lj_nail1.jpg\",\"tags\":[\"美甲\",\"猫眼\"],\"category\":\"美甲\",\"ocr_text\":\"\",\"confidence\":0,\"need_review\":false,\"author\":\"小米求职\",\"avatar\":\"./img/avatar3.jpg\",\"likeNum\":\"1320\",\"createTime\":\"2026-12-08T04:27:00.000Z\"}]}}",
+    "status": 200
+  },
+  "GET /api/lj_notes/detail?id=1": {
+    "body": "{\"code\":0,\"msg\":\"查询成功\",\"data\":{\"id\":1,\"title\":\"每天打开ipad跟选妃一样\",\"content\":\"把ipad屏幕摆满软件,像选妃一样翻牌子。\",\"img\":\"./img/note1.jpg\",\"tags\":[\"#数码\",\"#日常\"],\"category\":\"数码\",\"ocr_text\":\"\",\"confidence\":0.95,\"need_review\":false,\"author\":\"木木\",\"avatar\":\"./img/avatar1.jpg\",\"likeNum\":\"917\",\"createTime\":\"2026-12-02T01:00:00.000Z\"}}",
+    "status": 200
+  },
+  "GET /api/lj_notices?type=like&limit=2": {
+    "body": "{\"code\":0,\"msg\":\"ok\",\"data\":{\"type\":\"like\",\"total\":2,\"list\":[{\"id\":\"like_7\",\"type\":\"like\",\"nickname\":\"怪我太天真\",\"avatar\":\"./img/avatar2.jpg\",\"text\":\"怪我太天真 赞了你的笔记《被问爆了的餐具盲盒开箱》\",\"noteId\":7,\"noteTitle\":\"被问爆了的餐具盲盒开箱\",\"noteImg\":\"./img/tableware.jpg\",\"time\":\"12-08 13:23\",\"likeNum\":234},{\"id\":\"like_6\",\"type\":\"like\",\"nickname\":\"木木\",\"avatar\":\"./img/avatar1.jpg\",\"text\":\"木木 赞了你的笔记《眼影盘新色试色分享》\",\"noteId\":6,\"noteTitle\":\"眼影盘新色试色分享\",\"noteImg\":\"./img/eyeshadow.jpg\",\"time\":\"12-08 13:23\",\"likeNum\":197}]}}",
+    "status": 200
+  },
+  "GET /api/lj_admin/stats (Bearer token)": {
+    "body": "{\"code\":0,\"msg\":\"查询成功\",\"data\":{\"total\":{\"note\":23,\"user\":6,\"comment\":8},\"category\":[{\"name\":\"美妆\",\"value\":3},{\"name\":\"视频\",\"value\":3},{\"name\":\"直播\",\"value\":3},{\"name\":\"短剧\",\"value\":3},{\"name\":\"校园\",\"value\":2},{\"name\":\"旅行\",\"value\":2},{\"name\":\"护肤\",\"value\":2},{\"name\":\"美甲\",\"value\":2},{\"name\":\"数码\",\"value\":1},{\"name\":\"家居\",\"value\":1},{\"name\":\"其他\",\"value\":1}],\"trend\":{\"days\":[\"12-02\",\"12-03\",\"12-04\",\"12-05\",\"12-06\",\"12-07\",\"12-08\"],\"counts\":[2,4,4,3,4,4,2]},\"hotNote\":[{\"name\":\"海盐菠萝香水真的太上头了\",\"value\":1},{\"name\":\"被问爆了的餐具盲盒开箱\",\"value\":1},{\"name\":\"眼影盘新色试色分享\",\"value\":1},{\"name\":\"周末逛了趟海之韵步道\",\"value\":1},{\"name\":\"做的好喜欢这次的美甲\",\"value\":1}]}}",
+    "status": 200
+  },
+  "GET /api/lj_admin/stats (无 token)": {
+    "body": "{\"code\":401,\"msg\":\"未登录\",\"data\":null}",
+    "status": 401
+  }
+}

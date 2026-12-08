@@ -1,3 +1,9 @@
+/*
+ * 学号：24001010529 姓名：林洁
+ * 文件：仿小红书搜索页样式 search.css
+ * 课程：高级网页设计I 三级项目
+ * 时间：2026-12-08
+ */
 *{
     margin:0;
     padding:0;
@@ -115,4 +121,195 @@ body{
 .hot-view{
     color:#bbbbbb;
     font-size:16px;
+}
+
+/* ==================== 以下为搜索接口改造新增（2026-12-08） ==================== */
+
+/*搜索历史：标题行 + 标签流*/
+.lj_hist_wrap{
+    margin-bottom:28px;
+}
+.lj_hist_head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+}
+.lj_hist_title{
+    font-size:20px;
+    font-weight:bold;
+}
+.lj_hist_clear{
+    font-size:14px;
+    color:#8c8c8c;
+    cursor:pointer;
+}
+.lj_hist_chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+.lj_hist_chip{
+    max-width:100%;
+    padding:7px 14px;
+    border-radius:16px;
+    background:#2f2f34;
+    color:#dddddd;
+    font-size:14px;
+    line-height:1.4;
+    cursor:pointer;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.lj_hist_chip:active{
+    background:#3c3c42;
+}
+
+/*结果头部：共 x 条结果 + 当前关键词*/
+.lj_result_head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    font-size:14px;
+    color:#9a9a9a;
+}
+.lj_result_head b{
+    color:#ff2442;
+    font-size:17px;
+    padding:0 2px;
+}
+.lj_result_kw{
+    max-width:58%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#bbbbbb;
+}
+
+/*双列瀑布流：用 column 布局，卡片不断行*/
+.lj_grid{
+    column-count:2;
+    column-gap:10px;
+}
+.lj_sr_card{
+    break-inside:avoid;
+    margin-bottom:12px;
+    background:#2a2a2e;
+    border-radius:10px;
+    overflow:hidden;
+    cursor:pointer;
+}
+
+/*图片区：三种比例交替出现，形成错落*/
+.lj_sr_img{
+    position:relative;
+    width:100%;
+    background:#333338;
+}
+.lj_sr_img img{
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+}
+.lj_ratio_sq{
+    aspect-ratio:1 / 1;
+}
+.lj_ratio_tall{
+    aspect-ratio:3 / 4;
+}
+.lj_ratio_wide{
+    aspect-ratio:4 / 3;
+}
+
+/*左上角分类小标*/
+.lj_sr_cate{
+    position:absolute;
+    left:6px;
+    top:6px;
+    padding:2px 7px;
+    border-radius:9px;
+    background:rgba(0,0,0,.55);
+    color:#fff;
+    font-size:11px;
+    line-height:1.6;
+}
+
+/*标题：最多两行*/
+.lj_sr_title{
+    padding:8px 9px 4px;
+    font-size:14px;
+    line-height:1.45;
+    color:#f2f2f2;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+
+/*底部：作者 + 点赞*/
+.lj_sr_bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:4px 9px 9px;
+}
+.lj_sr_user{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    min-width:0;
+}
+.lj_sr_user img{
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    object-fit:cover;
+    flex:none;
+}
+.lj_sr_user span{
+    font-size:12px;
+    color:#9a9a9a;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.lj_sr_like{
+    font-size:12px;
+    color:#8c8c8c;
+    flex:none;
+    margin-left:6px;
+}
+
+/*空状态*/
+.lj_result_empty{
+    padding:80px 20px;
+    text-align:center;
+}
+.lj_result_empty_t{
+    font-size:16px;
+    color:#dddddd;
+    margin-bottom:8px;
+}
+.lj_result_empty_s{
+    font-size:13px;
+    color:#888888;
+}
+
+/*加载更多按钮*/
+.lj_load_more{
+    margin:18px auto 6px;
+    padding:11px 0;
+    width:60%;
+    border-radius:22px;
+    background:#2f2f34;
+    color:#cccccc;
+    font-size:14px;
+    text-align:center;
+    cursor:pointer;
+}
+.lj_load_more:active{
+    background:#3c3c42;
 }

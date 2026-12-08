@@ -1,3 +1,9 @@
+/*
+ * 学号：24001010529 姓名：林洁
+ * 文件：仿小红书个人中心样式 lj_mine.css
+ * 课程：高级网页设计I 三级项目
+ * 时间：2026-12-08
+ */
 /*头部父容器*/
 .lj_mine_header{
     position: relative;
@@ -35,6 +41,12 @@
     display:flex;
     gap:14px;
     align-items:center;
+}
+/* 右上角设置图标：点击跳 settings.html */
+.lj_set_icon_nav{
+    color:#fff;
+    font-size:18px;
+    cursor:pointer;
 }
 .lj_setbg_btn{
     background:rgba(255,255,255,0.2);
@@ -142,6 +154,7 @@
     background:rgba(255,255,255,0.2);
     color:#fff;
     border:none;
+    cursor:pointer;
 }
 
 /*功能卡片 创作灵感+浏览记录*/

@@ -25,4 +25,9 @@ backend/data/ai_log.jsonl
 backend/*.log
 *.log
 
+# 敏感信息与临时调试文件不入库
+docs/_tk.txt
+docs/_tke.txt
+frontend/_shot.html
+
 backend/data/_trash/

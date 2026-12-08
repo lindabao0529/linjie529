@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 笔记管理 admin/note.html 时间：2026-12-08-->
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>笔记管理｜仿小红书后台</title>
+    <link rel="stylesheet" href="admin.css?v=2026120804">
+</head>
+
+<body>
+    <div class="lj_admin_layout">
+        <aside class="lj_admin_side"></aside>
+
+        <main class="lj_admin_body">
+            <div class="lj_admin_topbar">
+                <h1 class="lj_admin_title">笔记管理 <small>实体：lj_note</small></h1>
+                <div class="lj_admin_who" id="lj_who"></div>
+            </div>
+
+            <div class="lj_admin_panel">
+                <div class="lj_admin_search">
+                    <input type="text" id="lj_kw" placeholder="搜索标题 / 正文 / 标签">
+                    <select id="lj_cate">
+                        <option value="">全部分类</option>
+                        <option>美妆</option>
+                        <option>护肤</option>
+                        <option>美甲</option>
+                        <option>穿搭</option>
+                        <option>美食</option>
+                        <option>旅行</option>
+                        <option>校园</option>
+                        <option>数码</option>
+                        <option>家居</option>
+                        <option>视频</option>
+                        <option>直播</option>
+                        <option>短剧</option>
+                        <option>其他</option>
+                    </select>
+                    <button class="lj_admin_btn lj_admin_btn--primary" id="lj_search_btn">搜索</button>
+                    <button class="lj_admin_btn" id="lj_reset_btn">重置</button>
+                    <span class="spacer"></span>
+                    <button class="lj_admin_btn lj_admin_btn--primary" id="lj_add_btn">+ 新增笔记</button>
+                </div>
+
+                <table class="lj_admin_table lj_admin_table--note">
+                    <thead>
+                        <tr>
+                            <th style="width:56px">ID</th>
+                            <th style="width:62px">封面</th>
+                            <th>标题</th>
+                            <th style="width:90px">分类</th>
+                            <th style="width:130px">标签</th>
+                            <th style="width:120px">发布时间</th>
+                            <th style="width:130px" class="col-actions">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lj_tbody"></tbody>
+                </table>
+
+                <div class="lj_admin_empty" id="lj_empty" style="display:none">没有符合条件的笔记</div>
+                <div class="lj_admin_pager" id="lj_pager"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>
+        const ljLib = window.lj_admin_lib;
+        if (!ljLib.require_login()) throw new Error('未登录');
+
+        ljLib.side('note');
+        document.getElementById('lj_who').textContent = '管理员：' + (ljLib.admin().nickname || '管理员');
+
+        let ljPage = 1;
+        let ljRows = [];
+
+        /* 数据库里存的是 ./img/xxx.jpg，页面在 admin 子目录，需要补一层 ../ */
+        function ljImg(ljSrc) {
+            if (!ljSrc) return '../img/note1.jpg';
+            if (/^https?:|^\//.test(ljSrc)) return ljSrc;
+            return '../' + ljSrc.replace(/^\.\//, '');
+        }
+
+        /* 标签列：数据库存的是 JSON 字符串或数组，统一切成 #a #b */
+        function ljTags(ljVal) {
+            let ljArr = [];
+            try {
+                ljArr = typeof ljVal === 'string' ? JSON.parse(ljVal) : ljVal;
+            } catch (ljE) {
+                ljArr = [];
+            }
+            if (!Array.isArray(ljArr) || !ljArr.length) return '<span style="color:#666">-</span>';
+            return ljArr.slice(0, 2).map(t => '<span class="lj_admin_tag">#' + ljLib.esc(t) + '</span>').join(' ');
+        }
+
+        /* 列表渲染 */
+        function ljRender() {
+            const ljTbody = document.getElementById('lj_tbody');
+            const ljEmpty = document.getElementById('lj_empty');
+
+            if (!ljRows.length) {
+                ljTbody.innerHTML = '';
+                ljEmpty.style.display = 'block';
+                return;
+            }
+            ljEmpty.style.display = 'none';
+
+            ljTbody.innerHTML = ljRows.map(function (ljItem) {
+                return '<tr>' +
+                    '<td>' + ljItem.id + '</td>' +
+                    '<td><img class="lj_admin_thumb" src="' + ljLib.esc(ljImg(ljItem.img)) + '" alt="封面"></td>' +
+                    '<td><span class="lj_admin_clip" title="' + ljLib.esc(ljItem.title) + '">' + ljLib.esc(ljItem.title) + '</span></td>' +
+                    '<td><span class="lj_admin_tag">' + ljLib.esc(ljItem.category) + '</span></td>' +
+                    '<td>' + ljTags(ljItem.tags) + '</td>' +
+                    '<td>' + ljLib.time(ljItem.create_time) + '</td>' +
+                    '<td class="col-actions">' +
+                    '<button class="lj_admin_btn lj_admin_btn--sm" data-edit="' + ljItem.id + '">编辑</button>' +
+                    '<button class="lj_admin_btn lj_admin_btn--sm lj_admin_btn--danger" data-del="' + ljItem.id + '">删除</button>' +
+                    '</td>' +
+                    '</tr>';
+            }).join('');
+
+            ljTbody.querySelectorAll('button[data-edit]').forEach(function (ljBtn) {
+                ljBtn.onclick = function () {
+                    ljOpenEdit(parseInt(ljBtn.getAttribute('data-edit'), 10));
+                };
+            });
+            ljTbody.querySelectorAll('button[data-del]').forEach(function (ljBtn) {
+                ljBtn.onclick = function () {
+                    ljDelete(parseInt(ljBtn.getAttribute('data-del'), 10));
+                };
+            });
+        }
+
+        /* 拉数据 */
+        async function ljLoad() {
+            const ljKw = document.getElementById('lj_kw').value.trim();
+            const ljCate = document.getElementById('lj_cate').value;
+
+            const ljQs = ['page=' + ljPage, 'pageSize=10'];
+            if (ljKw) ljQs.push('keyword=' + encodeURIComponent(ljKw));
+            if (ljCate) ljQs.push('category=' + encodeURIComponent(ljCate));
+
+            try {
+                const ljRes = await ljLib.fetch('/notes?' + ljQs.join('&'));
+                if (ljRes.code !== 0) {
+                    ljLib.toast(ljRes.msg || '加载失败', 'err');
+                    return;
+                }
+                ljRows = ljRes.data.list;
+                ljRender();
+                ljLib.pager(document.getElementById('lj_pager'), ljRes.data, function (ljGo) {
+                    ljPage = ljGo;
+                    ljLoad();
+                });
+            } catch (ljErr) {
+                console.error(ljErr);
+            }
+        }
+
+        /* 新增 / 编辑共用一个弹窗 */
+        function ljOpenEdit(ljId) {
+            const ljItem = ljId ? ljRows.find(r => r.id === ljId) : null;
+
+            const ljCates = ['美妆', '护肤', '美甲', '穿搭', '美食', '旅行', '校园', '数码', '家居', '视频', '直播', '短剧', '其他'];
+            let ljTagsText = '';
+            if (ljItem) {
+                try {
+                    const ljArr = typeof ljItem.tags === 'string' ? JSON.parse(ljItem.tags) : ljItem.tags;
+                    ljTagsText = Array.isArray(ljArr) ? ljArr.join(',') : '';
+                } catch (ljE) { ljTagsText = ''; }
+            }
+
+            const ljHtml =
+                '<div class="lj_admin_field"><label>标题</label>' +
+                '<input id="lj_f_title" maxlength="40" value="' + ljLib.esc(ljItem ? ljItem.title : '') + '"></div>' +
+                '<div class="lj_admin_field"><label>正文</label>' +
+                '<textarea id="lj_f_content" maxlength="1200">' + ljLib.esc(ljItem ? (ljItem.content || '') : '') + '</textarea></div>' +
+                '<div class="lj_admin_field"><label>封面路径</label>' +
+                '<input id="lj_f_img" placeholder="./img/note1.jpg 或 /uploads/xxx.jpg" value="' +
+                ljLib.esc(ljItem ? ljItem.img : './img/note1.jpg') + '"></div>' +
+                '<div class="lj_admin_field"><label>分类</label><select id="lj_f_cate">' +
+                ljCates.map(c => '<option' + (ljItem && ljItem.category === c ? ' selected' : '') + '>' + c + '</option>').join('') +
+                '</select></div>' +
+                '<div class="lj_admin_field"><label>标签（逗号分隔，最多 8 个）</label>' +
+                '<input id="lj_f_tags" placeholder="美甲,秋冬,显白" value="' + ljLib.esc(ljTagsText) + '"></div>';
+
+            ljLib.modal(ljId ? '编辑笔记 #' + ljId : '新增笔记', ljHtml, async function (ljMask) {
+                const ljTitle = ljMask.querySelector('#lj_f_title').value.trim();
+                if (!ljTitle) {
+                    ljLib.toast('标题不能为空', 'err');
+                    return false;
+                }
+
+                const ljBody = {
+                    title: ljTitle,
+                    content: ljMask.querySelector('#lj_f_content').value.trim(),
+                    img: ljMask.querySelector('#lj_f_img').value.trim(),
+                    category: ljMask.querySelector('#lj_f_cate').value,
+                    tags: ljMask.querySelector('#lj_f_tags').value.trim()
+                };
+
+                let ljRes;
+                if (ljId) {
+                    ljRes = await ljLib.fetch('/notes/' + ljId, { method: 'PUT', body: ljBody });
+                } else {
+                    ljRes = await ljLib.fetch('/notes', {
+                        method: 'POST',
+                        body: {
+                            lj_title: ljBody.title,
+                            lj_content: ljBody.content,
+                            lj_img: ljBody.img,
+                            lj_category: ljBody.category,
+                            lj_tags: ljBody.tags
+                        }
+                    });
+                }
+
+                if (ljRes.code === 0) {
+                    ljLib.toast(ljRes.msg || '操作成功', 'ok');
+                    ljLoad();
+                } else {
+                    ljLib.toast(ljRes.msg || '操作失败', 'err');
+                    return false;
+                }
+            });
+        }
+
+        /* 删除：二次确认，删完如果当前页空了就回上一页 */
+        async function ljDelete(ljId) {
+            if (!confirm('确定删除笔记 #' + ljId + ' 吗？该笔记下的评论会一起删除。')) return;
+
+            const ljRes = await ljLib.fetch('/notes/' + ljId, { method: 'DELETE' });
+            if (ljRes.code === 0) {
+                ljLib.toast('删除成功', 'ok');
+                if (ljRows.length === 1 && ljPage > 1) ljPage--;
+                ljLoad();
+            } else {
+                ljLib.toast(ljRes.msg || '删除失败', 'err');
+            }
+        }
+
+        document.getElementById('lj_search_btn').onclick = function () { ljPage = 1; ljLoad(); };
+        document.getElementById('lj_reset_btn').onclick = function () {
+            document.getElementById('lj_kw').value = '';
+            document.getElementById('lj_cate').value = '';
+            ljPage = 1;
+            ljLoad();
+        };
+        document.getElementById('lj_add_btn').onclick = function () { ljOpenEdit(null); };
+
+        //回车直接搜索
+        document.getElementById('lj_kw').onkeydown = function (ljE) {
+            if (ljE.key === 'Enter') { ljPage = 1; ljLoad(); }
+        };
+
+        ljLoad();
+    </script>
+</body>
+
+</html>

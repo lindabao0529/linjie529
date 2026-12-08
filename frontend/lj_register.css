@@ -1,0 +1,108 @@
+/*
+学号：24001010529 姓名：林洁 时间：2026-12-07
+lj_register.css 注册页专属样式
+说明：公共样式在 lj_login.css，本文件只补充注册页新增的
+      引导语、图形验证码、字段错误提示、密码强度条四类元素
+配色：背景 #121212，卡片 #1c1c1e，分割线 #2a2a2a，主色 #ff2442，正文 #fff，次要文字 #999
+*/
+
+/* 顶部引导语 */
+.lj_reg_intro{
+    padding:12px 28px 4px;
+}
+.lj_reg_intro h2{
+    color:#fff;
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+.lj_reg_intro p{
+    color:#777;
+    font-size:13px;
+    line-height:1.6;
+}
+
+/* 页头返回箭头：复用 lj-chevron 旋转 180 度 */
+.lj_back_icon{
+    width:20px;
+    height:20px;
+    color:#fff;
+    transform:rotate(180deg);
+}
+
+/* 字段容器：把分割线交给外层，方便错误态整行变红 */
+.lj_field{
+    border-bottom:1px solid #2a2a2a;
+    transition:border-color .2s ease;
+}
+.lj_field .lj_ph_row{
+    border-bottom:none;
+}
+.lj_field.lj_row_err{
+    border-bottom-color:#ff4d6d;
+}
+
+/* 字段错误提示 */
+.lj_field_tip{
+    font-size:12px;
+    color:#ff4d6d;
+    line-height:1.4;
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .2s ease, padding .2s ease;
+}
+.lj_field_tip.lj_show{
+    max-height:40px;
+    padding:0 0 8px;
+}
+
+/* 图形验证码 */
+.lj_captcha{
+    width:96px;
+    height:44px;
+    border-radius:8px;
+    background:#1c1c1e;
+    cursor:pointer;
+    flex-shrink:0;
+    display:block;
+}
+
+/* 密码强度条 */
+.lj_strength{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 0 0;
+}
+.lj_strength_bar{
+    flex:1;
+    height:3px;
+    border-radius:2px;
+    background:#2a2a2a;
+    transition:background .3s ease;
+}
+.lj_strength_bar.lj_on_1{
+    background:#ff4d6d;
+}
+.lj_strength_bar.lj_on_2{
+    background:#ffa726;
+}
+.lj_strength_bar.lj_on_3{
+    background:#07c160;
+}
+.lj_strength_text{
+    width:20px;
+    text-align:right;
+    font-size:11px;
+    color:#777;
+}
+
+/* 底部区域 */
+.lj_reg_foot{
+    padding:10px 28px 40px;
+}
+
+/* 验证码按钮不换行 */
+.lj_code_btn{
+    white-space:nowrap;
+}

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 创作者中心 creator.html 时间：2026-12-08-->
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创作者中心｜仿小红书</title>
+    <link rel="stylesheet" href="lj_icons.css">
+    <link rel="stylesheet" href="lj_creator.css">
+</head>
+
+<body>
+    <!--顶部导航：返回 + 标题 + 认证盾牌-->
+    <nav class="lj_cr_nav">
+        <div class="lj_cr_nav_back" id="lj_cr_back">
+            <svg class="lj_svg_icon"><use href="#lj-back"></use></svg>
+        </div>
+        <div class="lj_cr_nav_title">创作者中心</div>
+        <div class="lj_cr_nav_shield">
+            <svg class="lj_svg_icon"><use href="#lj-shield-check"></use></svg>
+        </div>
+    </nav>
+
+    <main class="lj_cr_main">
+        <!--作者信息 + 权益进度-->
+        <section class="lj_cr_user">
+            <div>
+                <h1 class="lj_cr_name" id="lj_cr_name">林大宝😈</h1>
+                <span class="lj_cr_badge"><i>✓</i>账号正常</span>
+            </div>
+            <div class="lj_cr_rights" id="lj_cr_rights">
+                <div class="lj_cr_rights_top">
+                    <span>9项作者权益</span>
+                    <svg class="lj_svg_icon"><use href="#lj-chevron"></use></svg>
+                </div>
+                <div class="lj_cr_fans" id="lj_cr_fans">粉丝 <b>0</b> / 500</div>
+                <div class="lj_cr_bar"><span id="lj_cr_bar_in" style="width:6%"></span></div>
+            </div>
+            <img class="lj_cr_sprout" src="./img/lj_sprout.png" alt="创作者小助手">
+        </section>
+
+        <!--新任务卡-->
+        <section class="lj_cr_card lj_cr_task" id="lj_cr_task">
+            <div class="lj_cr_task_close" id="lj_cr_task_close">
+                <svg class="lj_svg_icon"><use href="#lj-close"></use></svg>
+            </div>
+            <div class="lj_cr_task_title">
+                <span>学业通关我来帮</span>
+                <span class="lj_cr_new">新任务</span>
+            </div>
+            <p class="lj_cr_task_sub">发布笔记，最高可得2800流量券</p>
+            <div class="lj_cr_dots"><i class="on"></i><i></i></div>
+        </section>
+
+        <!--近 7 日数据-->
+        <section class="lj_cr_card">
+            <div class="lj_cr_head">
+                <div class="lj_cr_head_left">
+                    <span>近 7 日数据</span>
+                    <svg class="lj_svg_icon"><use href="#lj-info"></use></svg>
+                </div>
+                <div class="lj_cr_link">
+                    <span>开通数据权限</span>
+                    <svg class="lj_svg_icon"><use href="#lj-chevron"></use></svg>
+                </div>
+            </div>
+            <div class="lj_cr_stat_row">
+                <div class="lj_cr_stat">
+                    <p class="lj_cr_stat_name">观看</p>
+                    <p class="lj_cr_stat_num" id="lj_cr_view">0</p>
+                    <p class="lj_cr_stat_cmp">-</p>
+                </div>
+                <div class="lj_cr_stat">
+                    <p class="lj_cr_stat_name">互动数</p>
+                    <p class="lj_cr_stat_num" id="lj_cr_like">0</p>
+                    <p class="lj_cr_stat_cmp">-</p>
+                </div>
+                <div class="lj_cr_stat">
+                    <p class="lj_cr_stat_name">新增粉丝</p>
+                    <p class="lj_cr_stat_num">0</p>
+                    <p class="lj_cr_stat_cmp">-</p>
+                </div>
+                <div class="lj_cr_stat">
+                    <p class="lj_cr_stat_name">主页访客</p>
+                    <p class="lj_cr_stat_num">0</p>
+                    <p class="lj_cr_stat_cmp">-</p>
+                </div>
+            </div>
+        </section>
+
+        <!--全部服务-->
+        <section class="lj_cr_card lj_cr_services">
+            <div class="lj_cr_service" data-lj-name="活动中心">
+                <span class="lj_cr_service_new">新</span>
+                <svg class="lj_svg_icon"><use href="#lj-gift"></use></svg>
+                <span>活动中心</span>
+            </div>
+            <div class="lj_cr_service" data-lj-name="成长中心">
+                <svg class="lj_svg_icon"><use href="#lj-trend"></use></svg>
+                <span>成长中心</span>
+            </div>
+            <div class="lj_cr_service" data-lj-name="作者邀约">
+                <svg class="lj_svg_icon"><use href="#lj-user-plus"></use></svg>
+                <span>作者邀约</span>
+            </div>
+            <div class="lj_cr_service" data-lj-name="主播中心">
+                <svg class="lj_svg_icon"><use href="#lj-camera"></use></svg>
+                <span>主播中心</span>
+            </div>
+            <div class="lj_cr_service" data-lj-name="创作学院">
+                <svg class="lj_svg_icon"><use href="#lj-cap"></use></svg>
+                <span>创作学院</span>
+            </div>
+            <div class="lj_cr_all" data-lj-name="全部服务">
+                <span class="lj_cr_all_txt">全部服务</span>
+                <svg class="lj_svg_icon"><use href="#lj-chevron"></use></svg>
+            </div>
+        </section>
+
+        <!--创作灵感 / 课程学习-->
+        <div class="lj_cr_tabs">
+            <span class="lj_cr_tab on" data-lj-tab="idea">创作灵感</span>
+            <span class="lj_cr_tab" data-lj-tab="course">课程学习</span>
+        </div>
+
+        <!--二级分类：按内容类型筛选瀑布流-->
+        <div class="lj_cr_chips" id="lj_cr_chips">
+            <span class="lj_cr_chip on" data-lj-key="all">推荐</span>
+            <span class="lj_cr_chip" data-lj-key="hot">热点</span>
+            <span class="lj_cr_chip" data-lj-key="activity">活动</span>
+            <span class="lj_cr_chip" data-lj-key="ai">AI特效</span>
+            <span class="lj_cr_chip" data-lj-key="video">视频模板</span>
+            <span class="lj_cr_chip" data-lj-key="image">图文模板</span>
+        </div>
+
+        <!--瀑布流-->
+        <div class="lj_cr_feed" id="lj_cr_feed"></div>
+        <div class="lj_cr_empty" id="lj_cr_empty" style="display:none"></div>
+    </main>
+
+    <script src="lj_icons.js"></script>
+    <script>
+        /* 接口前缀：直接用 file:// 打开时才需要补全主机地址 */
+        const LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+
+        /* 页面缓存：一次请求拿全部笔记，切换分类时在前端过滤，避免反复请求 */
+        let ljAllNotes = [];
+        let ljCurKey = 'all';
+
+        /* 轻提示 */
+        function ljTip(ljMsg) {
+            const ljOld = document.querySelector('.lj_cr_toast');
+            if (ljOld) ljOld.remove();
+            const ljBox = document.createElement('div');
+            ljBox.className = 'lj_cr_toast';
+            ljBox.textContent = ljMsg;
+            ljBox.style.cssText = 'position:fixed;left:50%;bottom:120px;transform:translateX(-50%);' +
+                'background:rgba(0,0,0,.86);color:#fff;font-size:13px;padding:9px 18px;' +
+                'border-radius:18px;z-index:9999;white-space:nowrap';
+            document.body.appendChild(ljBox);
+            setTimeout(() => ljBox.remove(), 1500);
+        }
+
+        /* 转义，防止标题里的尖括号破坏结构 */
+        function ljEsc(ljStr) {
+            return String(ljStr == null ? '' : ljStr)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        /* 取当前登录用户昵称，没有就用默认值 */
+        function ljFillUser() {
+            try {
+                const ljUser = JSON.parse(localStorage.getItem('lj_user') || 'null');
+                if (ljUser && ljUser.nickname) {
+                    document.getElementById('lj_cr_name').textContent = ljUser.nickname + '😈';
+                }
+            } catch (ljErr) {
+                console.warn('读取登录信息失败', ljErr);
+            }
+        }
+
+        /* 按分类筛选：视频模板只看视频，图文模板排除视频/直播/短剧 */
+        function ljFilter(ljKey) {
+            if (ljKey === 'video') {
+                return ljAllNotes.filter(n => n.category === '视频');
+            }
+            if (ljKey === 'image') {
+                return ljAllNotes.filter(n => ['视频', '直播', '短剧'].indexOf(n.category) === -1);
+            }
+            return ljAllNotes;
+        }
+
+        /* 渲染瀑布流 */
+        function ljRender() {
+            const ljBox = document.getElementById('lj_cr_feed');
+            const ljEmpty = document.getElementById('lj_cr_empty');
+            const ljList = ljFilter(ljCurKey);
+
+            if (!ljList.length) {
+                ljBox.innerHTML = '';
+                ljEmpty.style.display = 'block';
+                ljEmpty.textContent = '这个分类暂时还没有灵感素材';
+                return;
+            }
+
+            ljEmpty.style.display = 'none';
+            ljBox.innerHTML = ljList.slice(0, 20).map(function (ljItem) {
+                return '<div class="lj_cr_item" data-lj-id="' + ljItem.id + '">' +
+                    '<img src="' + ljEsc(ljItem.img) + '" alt="' + ljEsc(ljItem.title) + '">' +
+                    '<p>' + ljEsc(ljItem.title) + '</p>' +
+                    '</div>';
+            }).join('');
+
+            ljBox.querySelectorAll('.lj_cr_item').forEach(function (ljCard) {
+                ljCard.onclick = function () {
+                    location.href = 'detail.html?id=' + ljCard.getAttribute('data-lj-id');
+                };
+            });
+        }
+
+        /* 拉取笔记列表：同时用于数据卡统计和底部瀑布流 */
+        function ljLoadNotes() {
+            fetch(LJ_API + '/api/lj_notes?page=1&pageSize=50')
+                .then(function (ljRes) { return ljRes.json(); })
+                .then(function (ljRes) {
+                    //统一返回结构：{code, msg, data:{list, total, ...}}
+                    var ljData = (ljRes && ljRes.data) ? ljRes.data : {};
+                    ljAllNotes = ljData.list || [];
+
+                    //互动数取所有笔记点赞之和，其余指标没有埋点数据，保持 0
+                    const ljSum = ljAllNotes.reduce(function (ljAcc, ljItem) {
+                        return ljAcc + (Number(ljItem.likeNum) || 0);
+                    }, 0);
+                    document.getElementById('lj_cr_like').textContent = ljSum;
+                    document.getElementById('lj_cr_view').textContent = 0;
+
+                    ljRender();
+                })
+                .catch(function (ljErr) {
+                    console.error('笔记加载失败', ljErr);
+                    document.getElementById('lj_cr_empty').style.display = 'block';
+                    document.getElementById('lj_cr_empty').textContent = '数据加载失败，请确认后端已启动';
+                });
+        }
+
+        /* 返回上一页 */
+        document.getElementById('lj_cr_back').onclick = function () {
+            if (history.length > 1) {
+                history.back();
+            } else {
+                location.href = 'mine.html';
+            }
+        };
+
+        /* 权益卡点击提示 */
+        document.getElementById('lj_cr_rights').onclick = function () {
+            ljTip('作者权益说明开发中');
+        };
+
+        /* 关闭新任务卡 */
+        document.getElementById('lj_cr_task_close').onclick = function () {
+            document.getElementById('lj_cr_task').style.display = 'none';
+        };
+
+        /* 服务入口：暂无对应页面，给轻提示 */
+        document.querySelectorAll('.lj_cr_service, .lj_cr_all').forEach(function (ljItem) {
+            ljItem.onclick = function () {
+                ljTip(ljItem.getAttribute('data-lj-name') + ' 功能开发中');
+            };
+        });
+
+        /* 创作灵感 / 课程学习切换 */
+        document.querySelectorAll('.lj_cr_tab').forEach(function (ljTab) {
+            ljTab.onclick = function () {
+                document.querySelectorAll('.lj_cr_tab').forEach(t => t.classList.remove('on'));
+                ljTab.classList.add('on');
+                if (ljTab.getAttribute('data-lj-tab') === 'course') {
+                    document.getElementById('lj_cr_feed').innerHTML = '';
+                    const ljEmpty = document.getElementById('lj_cr_empty');
+                    ljEmpty.style.display = 'block';
+                    ljEmpty.textContent = '课程正在准备中，先去看看创作灵感吧';
+                } else {
+                    ljRender();
+                }
+            };
+        });
+
+        /* 二级分类切换 */
+        document.querySelectorAll('.lj_cr_chip').forEach(function (ljChip) {
+            ljChip.onclick = function () {
+                document.querySelectorAll('.lj_cr_chip').forEach(c => c.classList.remove('on'));
+                ljChip.classList.add('on');
+                ljCurKey = ljChip.getAttribute('data-lj-key');
+                ljRender();
+            };
+        });
+
+        ljFillUser();
+        ljLoadNotes();
+    </script>
+</body>
+
+</html>

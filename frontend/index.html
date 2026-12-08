@@ -10,6 +10,8 @@
 
     <link rel="stylesheet" href="lj_common.css">
     <link rel="stylesheet" href="lj_index.css">
+    <link rel="stylesheet" href="lj_icons.css">
+    <link rel="stylesheet" href="lj_drawer.css">
 
     <style>
         .iconfont {
@@ -55,16 +57,39 @@
         </div>
     </header>
 
-    <div class="lj_category_tab">
-        <span class="active">推荐</span>
-        <span>视频</span>
-        <span>直播</span>
-        <span>短剧</span>
-        <span>旅行</span>
-        <span>彩妆</span>
+    <!--频道栏：横向滚动，点击就地切换内容（不跳页），最右侧 ▾ 展开更多频道-->
+    <div class="lj_cate_wrap">
+        <div class="lj_category_tab" id="lj_category_tab">
+            <span class="active" data-cate="全部" data-name="推荐">推荐</span>
+            <span data-cate="视频" data-name="视频">视频</span>
+            <span data-cate="直播" data-name="直播">直播</span>
+            <span data-cate="短剧" data-name="短剧">短剧</span>
+            <span data-cate="旅行" data-name="旅行">旅行</span>
+            <span data-cate="美妆" data-name="彩妆">彩妆</span>
+            <span data-cate="护肤" data-name="护肤">护肤</span>
+            <span data-cate="美甲" data-name="美甲">美甲</span>
+            <span data-cate="校园" data-name="校园">校园</span>
+            <span data-cate="数码" data-name="数码">数码</span>
+            <span data-cate="家居" data-name="家居">家居</span>
+        </div>
+        <span class="lj_cate_more" id="lj_cate_more">▾</span>
+    </div>
+
+    <!--更多频道面板：点击 ▾ 展开-->
+    <div class="lj_cate_panel" id="lj_cate_panel">
+        <p class="lj_cate_panel_title">全部频道</p>
+        <div class="lj_cate_panel_list" id="lj_cate_panel_list"></div>
+        <p class="lj_cate_panel_tip">点频道名即可切换首页内容</p>
+        <p class="lj_cate_panel_link" id="lj_to_channel_page">进入频道页，看分类筛选与分页 ›</p>
     </div>
 
     <main class="lj_card_wrap" id="lj_card_wrap"></main>
+
+    <!--空状态：频道无内容时显示-->
+    <div class="lj_empty" id="lj_empty" style="display:none;">
+        <b id="lj_empty_title">这个频道还没有笔记</b>
+        <span>换个频道看看，或者去发布一篇</span>
+    </div>
 
     <!--底部导航，类名全部修正完成-->
     <nav class="lj_tabbar">
@@ -76,7 +101,7 @@
             <i class="iconfont icon-shiji"></i>
             <span>市集</span>
         </div>
-        <div class="lj_tab_item">
+        <div class="lj_tab_item" onclick="location.href='publish.html'">
             <i class="iconfont icon-jiahao"></i>
         </div>
         <div class="lj_tab_item">
@@ -128,40 +153,224 @@
         const wrap = document.getElementById("lj_card_wrap");
         wrap.innerHTML = "";
         list.forEach(item=>{
-            wrap.innerHTML += `
-                <div class="lj_card">
-                    <div class="lj_card_img">
-                        <img src="${item.img}" alt="${item.title}" onerror="this.style.opacity='0.2'">
-                    </div>
-                    <p class="lj_card_title">${item.title}</p>
-                    <div class="lj_card_bottom">
+            // 按内容类型做卡片差异化：短视频/短剧加播放图标，直播加「直播中」角标与在看人数
+            const cate = item.category || '';
+            const tags = Array.isArray(item.tags) ? item.tags : [];
+            const isVideo = cate === '视频' || cate === '短剧';
+            const isLive = cate === '直播';
+            const isDrama = cate === '短剧';
+
+            const playIcon = isVideo
+                ? '<span class="lj_card_play">▶</span>'
+                : '';
+            const liveFlag = isLive
+                ? '<span class="lj_card_live">🔴 直播中</span>'
+                : '';
+            //直播：把点赞数换成在看人数；短剧：底部显示集数与播放量
+            const likeText = isLive
+                ? '<span class="lj_card_like">👥 ' + (tags[1] || 0) + '</span>'
+                : '<span class="lj_card_like">♡ ' + item.likeNum + '</span>';
+            const dramaMeta = isDrama
+                ? '<div class="lj_card_drama">' + (tags[1] || '') + '｜' + (tags[2] || '') + '</div>'
+                : '';
+            const userRow = isDrama ? '' : `
                         <div class="lj_card_user">
                             <img src="${item.avatar}" alt="头像">
                             <span>${item.author}</span>
-                        </div>
-                        <div class="lj_card_like">♡ ${item.likeNum}</div>
+                        </div>`;
+
+            //短剧卡片底部只显示集数与播放量，不显示作者和点赞（和原版一致）
+            const bottomRow = isDrama ? '' : `
+                    <div class="lj_card_bottom">
+                        ${userRow}
+                        ${likeText}
+                    </div>`;
+
+            wrap.innerHTML += `
+                <div class="lj_card" onclick="location.href='detail.html?id=${item.id}'">
+                    <div class="lj_card_img">
+                        <img src="${item.img}" alt="${item.title}" onerror="this.style.opacity='0.2'">
+                        ${playIcon}
+                        ${liveFlag}
                     </div>
+                    <p class="lj_card_title">${item.title}</p>
+                    ${dramaMeta}
+                    ${bottomRow}
                 </div>
             `
         })
     }
     // 优先从后端接口加载笔记（含 AI 发布的）；后端未启动时回退到内置数据
     const LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
-    console.log('发起请求：GET ' + (LJ_API || '') + '/api/lj_notes');
-    fetch(LJ_API + '/api/lj_notes')
-        .then(r => r.json())
-        .then(res => {
-            console.log('笔记列表接口返回：', res);
-            if (res.code === 0 && res.data && res.data.list && res.data.list.length) {
-                renderCard(res.data.list);
-            } else {
+    const lj_empty = document.getElementById("lj_empty");
+    let lj_cur_cate = "全部";     //当前频道对应的分类
+    let lj_cur_keyword = "";      //顶部「大连」等 tab 使用的关键词
+
+    /*
+     * 按频道加载首页内容
+     * 传入分类名（全部 / 美妆 / 旅行 …），带 category 参数请求同一个列表接口，
+     * 拿到数据后就地替换卡片，不跳转页面
+     */
+    function lj_load_feed(){
+        const qs = [];
+        if (lj_cur_cate && lj_cur_cate !== "全部") qs.push("category=" + encodeURIComponent(lj_cur_cate));
+        if (lj_cur_keyword) qs.push("keyword=" + encodeURIComponent(lj_cur_keyword));
+        qs.push("pageSize=20");
+        const url = LJ_API + "/api/lj_notes?" + qs.join("&");
+        console.log("请求首页内容：" + url);
+
+        //先让卡片半透明，数据回来后淡入，形成切换过渡
+        document.getElementById("lj_card_wrap").classList.add("lj_loading");
+        lj_empty.style.display = "none";
+
+        fetch(url)
+            .then(r => r.json())
+            .then(res => {
+                console.log("接口返回：", res);
+                if (res.code === 0 && res.data && res.data.list && res.data.list.length) {
+                    lj_empty.style.display = "none";
+                    renderCard(res.data.list);
+                    lj_fade_in();
+                } else if (res.code === 0) {
+                    //接口正常但没有数据：显示空状态，不拿备用数据硬凑
+                    renderCard([]);
+                    lj_fade_in();
+                    document.getElementById("lj_empty_title").textContent =
+                        (lj_cur_keyword ? "没有搜到「" + lj_cur_keyword + "」相关笔记" : "这个频道还没有笔记");
+                    lj_empty.style.display = "block";
+                } else {
+                    renderCard(mockData);
+                }
+            })
+            .catch(err => {
+                console.error("首页接口失败，使用内置数据：", err);
                 renderCard(mockData);
-            }
-        })
-        .catch(err => {
-            console.error('笔记列表接口失败，使用内置数据：', err);
-            renderCard(mockData);
+            });
+    }
+
+    // 把卡片从半透明过渡到正常显示
+    function lj_fade_in(){
+        const wrap = document.getElementById("lj_card_wrap");
+        setTimeout(function () {
+            wrap.classList.remove("lj_loading");
+        }, 40);
+    }
+
+    lj_load_feed();
+
+    // ==========频道栏：点击就地切换内容 ==========
+    const cateItems = document.querySelectorAll('#lj_category_tab span');
+    const catePanel = document.getElementById('lj_cate_panel');
+    const catePanelList = document.getElementById('lj_cate_panel_list');
+
+    // 把频道列表同步到「更多频道」面板
+    cateItems.forEach(item => {
+        const s = document.createElement('span');
+        s.textContent = item.textContent.trim();
+        s.setAttribute('data-cate', item.getAttribute('data-cate'));
+        if (item.classList.contains('active')) s.classList.add('active');
+        catePanelList.appendChild(s);
+    });
+
+    /* 切换频道：更新高亮 → 滚动回顶部 → 重新请求 */
+    function lj_switch_cate(cate, name){
+        lj_cur_cate = cate === '' ? '全部' : cate;
+        lj_cur_keyword = "";
+        console.log('切换频道：' + name + '（分类参数：' + lj_cur_cate + '）');
+
+        //同步顶部三 tab 回到「发现」
+        document.querySelectorAll('.lj_header_tab span').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.lj_header_tab span')[1].classList.add('active');
+
+        //同步两处高亮（频道行直接用内联样式，避免样式优先级干扰）
+        cateItems.forEach(i => {
+            const on = i.textContent.trim() === name;
+            i.classList.toggle('active', on);
+            i.style.color = on ? '#ffffff' : '#777777';
+            i.style.fontSize = on ? '18px' : '15px';
+            i.style.fontWeight = on ? 'bold' : 'normal';
         });
+        catePanelList.querySelectorAll('span').forEach(i => {
+            i.classList.toggle('active', i.textContent.trim() === name);
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        catePanel.classList.remove('lj_show');
+
+        //视频 / 直播 / 短剧 / 护肤 / 美甲 这些频道目前没有对应数据，
+        //如实显示空状态，不做假数据填充
+        if (cate === '') {
+            renderCard([]);
+            document.getElementById("lj_empty_title").textContent = '「' + name + '」频道还没有内容';
+            lj_empty.style.display = "block";
+            return;
+        }
+
+        lj_load_feed();
+    }
+
+    cateItems.forEach(item => {
+        item.onclick = function () {
+            lj_switch_cate(this.getAttribute('data-cate'), this.textContent.trim());
+        }
+    });
+
+    catePanelList.onclick = function (e) {
+        if (e.target.tagName !== 'SPAN') return;
+        lj_switch_cate(e.target.getAttribute('data-cate'), e.target.textContent.trim());
+    };
+
+    //「▾ 更多频道」展开 / 收起
+    document.getElementById('lj_cate_more').onclick = function (e) {
+        e.stopPropagation();
+        catePanel.classList.toggle('lj_show');
+    };
+    //面板底部：进入独立频道页（指导书要求的二级列表页）
+    document.getElementById('lj_to_channel_page').onclick = function () {
+        const cate = lj_cur_cate === '全部' ? '' : '?category=' + encodeURIComponent(lj_cur_cate);
+        location.href = 'list.html' + cate;
+    };
+    document.addEventListener('click', function (e) {
+        if (catePanel.classList.contains('lj_show') && !catePanel.contains(e.target)) {
+            catePanel.classList.remove('lj_show');
+        }
+    });
+
+    // ==========顶部三 tab：关注 / 发现 / 大连 ==========
+    const headTabs = document.querySelectorAll('.lj_header_tab span');
+    headTabs.forEach((t, idx) => {
+        t.onclick = function () {
+            headTabs.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            const name = this.textContent.trim();
+            console.log('顶部 tab：' + name);
+
+            if (idx === 0) {
+                //关注：本项目未做关注关系表，给出明确空状态
+                renderCard([]);
+                document.getElementById('lj_empty_title').textContent = '还没有关注的博主';
+                lj_empty.style.display = 'block';
+            } else if (idx === 1) {
+                lj_load_feed();
+            } else {
+                //同城：用关键词「大连」在标题/正文/标签里检索
+                lj_cur_cate = '全部';
+                lj_cur_keyword = '大连';
+                //频道行高亮回到「推荐」，避免和内容对不上
+                cateItems.forEach(i => {
+                    const on = i.textContent.trim() === '推荐';
+                    i.classList.toggle('active', on);
+                    i.style.color = on ? '#ffffff' : '#777777';
+                    i.style.fontSize = on ? '18px' : '15px';
+                    i.style.fontWeight = on ? 'bold' : 'normal';
+                });
+                catePanelList.querySelectorAll('span').forEach(i => {
+                    i.classList.toggle('active', i.textContent.trim() === '推荐');
+                });
+                lj_load_feed();
+            }
+        }
+    });
 
     // ==========底部导航【唯一一套跳转代码，无冲突】==========
     const tabItems = document.querySelectorAll('.lj_tabbar .lj_tab_item');
@@ -179,5 +388,8 @@
         }
     })
 </script>
+    <!--左侧抽屉菜单：图标雪碧图 + 抽屉组件（与个人中心共用）-->
+    <script src="lj_icons.js"></script>
+    <script src="lj_drawer.js"></script>
 </body>
 </html>

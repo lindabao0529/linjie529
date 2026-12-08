@@ -1,0 +1,31 @@
+/*
+学号：24001010529 姓名：林洁 时间：2026-12-07
+lj_icons.css 本地 SVG 图标公共样式（配套 lj_icons.js 注入的 <symbol> 雪碧图）
+用法：<svg class="lj_svg_icon"><use href="#lj-user"></use></svg>
+图标颜色跟随 CSS 的 color（符号内部用 currentColor 描边），不加任何外部资源
+*/
+
+.lj_svg_icon{
+    width:20px;
+    height:20px;
+    display:inline-block;
+    vertical-align:middle;
+    color:#999;               /* 默认灰色描边 */
+    flex-shrink:0;
+}
+/* 白色图标（如绿色微信按钮里） */
+.lj_svg_icon--white{
+    color:#fff;
+}
+/* 列表行右侧小箭头 */
+.lj_svg_icon--arrow{
+    width:14px;
+    height:14px;
+    color:#666;
+}
+/* 设置页行内图标：稍大、亮一点 */
+.lj_svg_icon--row{
+    width:20px;
+    height:20px;
+    color:#bbb;
+}

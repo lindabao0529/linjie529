@@ -1,0 +1,336 @@
+/*
+学号：24001010529 姓名：林洁 时间：2026-12-07
+lj_login.css 登录引导页 / 手机号登录页 / 注册页 公共样式
+配色规范：背景 #121212，卡片 #1c1c1e，分割线 #2a2a2a，主色 #ff2442，正文 #fff，次要文字 #999
+logo 用 CSS 文字样式实现，未使用任何截图/位图
+*/
+
+/* 三页统一深色底 */
+body{
+    background:#121212;
+}
+
+/* ===== 页头：X（或返回）+ 居中标题 + 帮助 ===== */
+.lj_login_header{
+    display:flex;
+    align-items:center;
+    padding:14px 16px;
+    min-height:48px;
+}
+.lj_login_close{
+    font-size:22px;
+    color:#fff;
+    cursor:pointer;
+    padding:2px 6px;
+}
+.lj_login_title{
+    flex:1;
+    text-align:center;
+    color:#fff;
+    font-size:18px;
+    font-weight:bold;
+}
+.lj_login_help{
+    color:#666;
+    font-size:14px;
+    cursor:pointer;
+}
+/* 引导页只有右上「帮助」 */
+.lj_login_header.lj_help_only{
+    justify-content:flex-end;
+}
+
+/* ===== 引导页：CSS 文字 logo ===== */
+.lj_logo_wrap{
+    text-align:center;
+    margin-top:64px;
+}
+.lj_logo_text{
+    color:#ff2442;
+    font-size:44px;
+    font-weight:900;
+    letter-spacing:6px;
+    font-family:"Microsoft Yahei","PingFang SC",sans-serif;
+    text-shadow:0 2px 12px rgba(255,36,66,0.35);
+}
+.lj_logo_sub{
+    color:#999;
+    font-size:15px;
+    margin-top:14px;
+    letter-spacing:2px;
+}
+
+/* ===== 登录按钮区 ===== */
+.lj_login_foot{
+    padding:0 24px;
+    margin-top:170px;
+}
+.lj_btn_wechat{
+    display:block;
+    width:100%;
+    height:48px;
+    background:#07c160;
+    color:#fff;
+    font-size:16px;
+    border-radius:24px;
+}
+.lj_btn_phone{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    height:48px;
+    background:transparent;
+    color:#fff;
+    font-size:16px;
+    margin-top:18px;
+}
+/* CSS 画的手机小图标：圆角矩形 + 底部小点 */
+.lj_phone_icon{
+    display:inline-block;
+    width:14px;
+    height:20px;
+    border:2px solid #fff;
+    border-radius:4px;
+    position:relative;
+}
+.lj_phone_icon::after{
+    content:"";
+    position:absolute;
+    bottom:2px;
+    left:50%;
+    transform:translateX(-50%);
+    width:2px;
+    height:2px;
+    background:#fff;
+    border-radius:50%;
+}
+.lj_login_other{
+    display:block;
+    width:100%;
+    background:transparent;
+    color:#999;
+    font-size:13px;
+    text-align:center;
+    margin-top:26px;
+}
+
+/* ===== 协议行：圆形复选框 + 灰色文字 ===== */
+.lj_agree_row{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    padding:22px 24px 0;
+}
+.lj_agree_circle{
+    flex-shrink:0;
+    width:16px;
+    height:16px;
+    border:1px solid #666;
+    border-radius:50%;
+    margin-top:2px;
+    cursor:pointer;
+    position:relative;
+}
+.lj_agree_circle.lj_checked{
+    background:#ff2442;
+    border-color:#ff2442;
+}
+.lj_agree_circle.lj_checked::after{
+    content:"✓";
+    position:absolute;
+    top:-3px;
+    left:2px;
+    color:#fff;
+    font-size:12px;
+}
+.lj_agree_text{
+    color:#666;
+    font-size:12px;
+    line-height:1.6;
+}
+.lj_agree_text b{
+    color:#999;
+    font-weight:normal;
+    cursor:pointer;
+}
+
+/* ===== 手机号登录 / 注册页 表单 ===== */
+.lj_ph_body{
+    padding:0 28px;
+}
+.lj_ph_row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border-bottom:1px solid #2a2a2a;
+    padding:16px 0 10px;
+}
+.lj_ph_zone{
+    color:#fff;
+    font-size:20px;
+    flex-shrink:0;
+}
+.lj_ph_zone_arrow{
+    color:#999;
+    font-size:12px;
+    margin-left:-4px;
+}
+.lj_ph_input{
+    flex:1;
+    min-width:0;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:#fff;
+    font-size:18px;
+}
+.lj_ph_input::placeholder{
+    color:#555;
+}
+/* 密码可见性切换的小眼睛（CSS 文字实现） */
+.lj_pwd_eye{
+    color:#999;
+    font-size:16px;
+    cursor:pointer;
+    flex-shrink:0;
+}
+/* 切换：⇄ 密码登录 */
+.lj_switch_row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:#999;
+    font-size:13px;
+    padding:14px 0 0;
+    cursor:pointer;
+}
+/* 验证码行：右侧获取按钮 */
+.lj_code_btn{
+    flex-shrink:0;
+    background:transparent;
+    color:#ff2442;
+    font-size:13px;
+    border:1px solid #ff2442;
+    border-radius:14px;
+    padding:4px 12px;
+}
+.lj_code_btn.lj_code_disabled{
+    color:#555;
+    border-color:#333;
+}
+/* 提交按钮：品牌红圆角，禁用置灰，悬停加深 */
+.lj_btn_submit{
+    display:block;
+    width:100%;
+    height:48px;
+    margin-top:30px;
+    background:#ff2442;
+    color:#fff;
+    font-size:17px;
+    font-weight:bold;
+    border-radius:10px;
+    transition:background 0.25s, opacity 0.25s;
+}
+.lj_btn_submit:not(.lj_btn_disabled):hover{
+    background:#e01c38;
+}
+.lj_btn_submit.lj_btn_disabled{
+    background:#2c2c2e;
+    color:#666;
+    cursor:not-allowed;
+}
+/* 去注册 / 去登录 小字 */
+.lj_reg_link{
+    text-align:center;
+    color:#999;
+    font-size:13px;
+    margin-top:20px;
+}
+.lj_reg_link b{
+    color:#ff2442;
+    font-weight:normal;
+    cursor:pointer;
+}
+
+/* ===== 页脚：协议 + 三个圆形/胶囊元素 ===== */
+.lj_ph_agree{
+    padding:22px 28px 0;
+}
+.lj_foot_icons{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:34px;
+    margin-top:44px;
+}
+/* 圆形图标：微信绿圆 / ⋯ 灰圆 */
+.lj_foot_circle{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    cursor:pointer;
+}
+.lj_foot_circle_wechat{
+    background:#07c160;
+    color:#fff;
+}
+.lj_foot_circle_more{
+    background:#2a2a2c;
+    color:#ccc;
+    letter-spacing:2px;
+}
+.lj_find_pill{
+    height:44px;
+    padding:0 20px;
+    background:#1c1c1e;
+    border:1px solid #2a2a2a;
+    border-radius:22px;
+    color:#ccc;
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    cursor:pointer;
+}
+
+/* ===== toast 轻提示：屏幕下方居中，避免遮挡按钮与底部元素 ===== */
+.lj_toast{
+    position:fixed;
+    left:50%;
+    bottom:120px;
+    transform:translateX(-50%);
+    background:rgba(0,0,0,0.9);
+    border:1px solid #333;
+    color:#fff;
+    font-size:14px;
+    line-height:1.5;
+    padding:12px 22px;
+    border-radius:10px;
+    z-index:9999;
+    display:none;
+    max-width:80%;
+    text-align:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.5);
+}
+
+/* ===== 引导页底部 Tab 导航：黑底覆盖 lj_common.css 白底 ===== */
+.lj_tabbar{
+    background:#000;
+    border-top:1px solid #222;
+}
+.lj_tab_item{
+    color:#777;
+    cursor:pointer;
+}
+.lj_tab_item .iconfont{
+    color:#777;
+}
+.lj_tab_item.active,
+.lj_tab_item.active .iconfont{
+    color:#ff2442;
+}

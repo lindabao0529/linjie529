@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 仿小红书搜索页 search.html-->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -42,123 +43,158 @@
     </style>
 </head>
 <body>
+
 <!--顶部搜索栏区域-->
 <div class="search-header">
-    <!-- 点击返回首页 index.html -->
-    <span class="back-btn" onclick="location.href='index.html'">&lt;</span>
+    <!--结果态返回默认面板，默认态返回首页，逻辑见底部脚本-->
+    <span class="back-btn" id="lj_back">&lt;</span>
     <div class="search-input-wrap">
-        <input type="text" placeholder="2027教资考试报名时间" value="2027教资考试报名时间">
+        <!--去掉原来写死的默认值，改为真实输入-->
+        <input type="text" id="lj_kw" placeholder="搜索笔记、话题" autocomplete="off">
         <span class="search-camera">📷</span>
     </div>
-    <span class="search-text-btn">搜索</span>
+    <span class="search-text-btn" id="lj_do_search">搜索</span>
 </div>
 
-<!--猜你想搜-->
-<div class="guess-wrap">
-    <div class="guess-title">猜你想搜</div>
-    <div class="guess-grid">
-        <div class="guess-item">2027教资考试报名时间</div>
-        <div class="guess-item">小米18新爆料 <span class="hot-tag">热</span></div>
-        <div class="guess-item">ipad11买256g价格</div>
-        <div class="guess-item">教资结构化面试真题</div>
-        <div class="guess-item">英语四级速成攻略</div>
-        <div class="guess-item">四级必备备考攻略</div>
+<!-- ========== 默认面板：搜索历史 + 猜你想搜 + 热点榜 ========== -->
+<div id="lj_panel_default">
+
+    <!--搜索历史：无记录时整块隐藏-->
+    <div class="lj_hist_wrap" id="lj_hist_wrap" style="display:none;">
+        <div class="lj_hist_head">
+            <span class="lj_hist_title">搜索历史</span>
+            <span class="lj_hist_clear" id="lj_hist_clear">清空</span>
+        </div>
+        <div class="lj_hist_chips" id="lj_hist_chips"></div>
     </div>
-    <div class="guess-right">
-        <span class="refresh">⟳</span>
-        <span class="more">⋯</span>
+
+    <!--猜你想搜-->
+    <div class="guess-wrap">
+        <div class="guess-title">猜你想搜</div>
+        <div class="guess-grid">
+            <div class="guess-item">2027教资考试报名时间</div>
+            <div class="guess-item">小米18新爆料 <span class="hot-tag">热</span></div>
+            <div class="guess-item">ipad11买256g价格</div>
+            <div class="guess-item">教资结构化面试真题</div>
+            <div class="guess-item">英语四级速成攻略</div>
+            <div class="guess-item">四级必备备考攻略</div>
+        </div>
+        <div class="guess-right">
+            <span class="refresh">⟳</span>
+            <span class="more">⋯</span>
+        </div>
+    </div>
+
+    <!--小红书热点榜单-->
+    <div class="hot-wrap">
+        <div class="hot-title">
+            <span class="fire">🔥</span>小红书热点
+        </div>
+        <div class="hot-list">
+            <div class="hot-item">
+                <span class="hot-num num1">1</span>
+                <span class="hot-text">用万能旅行拍照姿势美美出片</span>
+                <span class="hot-tag">热</span>
+                <span class="hot-view">947.5万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num num2">2</span>
+                <span class="hot-text">耗时三年拍下古诗词里的中国</span>
+                <span class="hot-tag">热</span>
+                <span class="hot-view">934.8万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num num3">3</span>
+                <span class="hot-text">我拍到了海鸥雨</span>
+                <span class="hot-view">903.2万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">4</span>
+                <span class="hot-text">超日常美食教程速来get</span>
+                <span class="hot-view">886万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">5</span>
+                <span class="hot-text">定格这一刻的日照金山</span>
+                <span class="hot-view">871.1万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">6</span>
+                <span class="hot-text">你可以永远相信赛里木湖的美景</span>
+                <span class="hot-tag">热</span>
+                <span class="hot-view">783.1万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">7</span>
+                <span class="hot-text">拼豆上也可以作画了</span>
+                <span class="hot-tag">热</span>
+                <span class="hot-view">749.8万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">8</span>
+                <span class="hot-text">我的家庭旅行更像是打副本</span>
+                <span class="hot-view">737.1万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">9</span>
+                <span class="hot-text">原来古诗词里的河南真的存在</span>
+                <span class="hot-tag">热</span>
+                <span class="hot-view">727.8万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">10</span>
+                <span class="hot-text">蒸出了奶香爆米花馒头</span>
+                <span class="hot-tag">热</span>
+                <span class="hot-view">716.2万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">11</span>
+                <span class="hot-text">这可能是江西最低估的一座山</span>
+                <span class="hot-view">703万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">12</span>
+                <span class="hot-text">海边日落赴一场温柔约会</span>
+                <span class="hot-tag">热</span>
+                <span class="hot-view">689.4万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">13</span>
+                <span class="hot-text">拼豆也能当火漆印章玩</span>
+                <span class="hot-view">241.7万</span>
+            </div>
+            <div class="hot-item">
+                <span class="hot-num">14</span>
+                <span class="hot-text">我创造了新型遛狗法</span>
+                <span class="hot-tag">热</span>
+                <span class="hot-view">231.8万</span>
+            </div>
+        </div>
     </div>
 </div>
 
-<!--小红书热点榜单-->
-<div class="hot-wrap">
-    <div class="hot-title">
-        <span class="fire">🔥</span>小红书热点
+<!-- ========== 搜索结果面板：搜索后显示 ========== -->
+<div id="lj_result_wrap" style="display:none;">
+    <div class="lj_result_head">
+        <span>共 <b id="lj_result_total">0</b> 条结果</span>
+        <span class="lj_result_kw" id="lj_result_kw"></span>
     </div>
-    <div class="hot-list">
-        <div class="hot-item">
-            <span class="hot-num num1">1</span>
-            <span class="hot-text">用万能旅行拍照姿势美美出片</span>
-            <span class="hot-tag">热</span>
-            <span class="hot-view">947.5万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num num2">2</span>
-            <span class="hot-text">耗时三年拍下古诗词里的中国</span>
-            <span class="hot-tag">热</span>
-            <span class="hot-view">934.8万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num num3">3</span>
-            <span class="hot-text">我拍到了海鸥雨</span>
-            <span class="hot-view">903.2万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">4</span>
-            <span class="hot-text">超日常美食教程速来get</span>
-            <span class="hot-view">886万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">5</span>
-            <span class="hot-text">定格这一刻的日照金山</span>
-            <span class="hot-view">871.1万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">6</span>
-            <span class="hot-text">你可以永远相信赛里木湖的美景</span>
-            <span class="hot-tag">热</span>
-            <span class="hot-view">783.1万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">7</span>
-            <span class="hot-text">拼豆上也可以作画了</span>
-            <span class="hot-tag">热</span>
-            <span class="hot-view">749.8万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">8</span>
-            <span class="hot-text">我的家庭旅行更像是打副本</span>
-            <span class="hot-view">737.1万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">9</span>
-            <span class="hot-text">原来古诗词里的河南真的存在</span>
-            <span class="hot-tag">热</span>
-            <span class="hot-view">727.8万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">10</span>
-            <span class="hot-text">蒸出了奶香爆米花馒头</span>
-            <span class="hot-tag">热</span>
-            <span class="hot-view">716.2万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">11</span>
-            <span class="hot-text">这可能是江西最低估的一座山</span>
-            <span class="hot-view">703万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">12</span>
-            <span class="hot-text">海边日落赴一场温柔约会</span>
-            <span class="hot-tag">热</span>
-            <span class="hot-view">689.4万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">13</span>
-            <span class="hot-text">拼豆也能当火漆印章玩</span>
-            <span class="hot-view">241.7万</span>
-        </div>
-        <div class="hot-item">
-            <span class="hot-num">14</span>
-            <span class="hot-text">我创造了新型遛狗法</span>
-            <span class="hot-tag">热</span>
-            <span class="hot-view">231.8万</span>
-        </div>
+
+    <!--双列瀑布流容器-->
+    <div class="lj_grid" id="lj_result_grid"></div>
+
+    <!--无结果空状态-->
+    <div class="lj_result_empty" id="lj_result_empty" style="display:none;">
+        <p class="lj_result_empty_t">没有找到相关笔记</p>
+        <p class="lj_result_empty_s">换个关键词试试吧</p>
     </div>
+
+    <!--加载更多-->
+    <div class="lj_load_more" id="lj_load_more" style="display:none;">加载更多</div>
 </div>
 
-<!--底部导航（搜索页无active高亮）-->
-<nav class="lj_tabbar">
+<!--底部导航（结果态自动隐藏）-->
+<nav class="lj_tabbar" id="lj_tabbar">
     <div class="lj_tab_item">
         <i class="iconfont icon-shouye"></i>
         <span>首页</span>
@@ -167,7 +203,7 @@
         <i class="iconfont icon-shiji"></i>
         <span>市集</span>
     </div>
-    <div class="lj_tab_item">
+    <div class="lj_tab_item" onclick="location.href='publish.html'">
         <i class="iconfont icon-jiahao"></i>
     </div>
     <div class="lj_tab_item">
@@ -181,18 +217,314 @@
 </nav>
 
 <script>
-    //底部导航跳转逻辑，和其他页面完全统一
-    const tabItems = document.querySelectorAll('.lj_tabbar .lj_tab_item');
-    tabItems.forEach((item, idx) => {
-        item.onclick = function () {
-            tabItems.forEach(i => i.classList.remove('active'));
-            this.classList.add('active');
-            if (idx === 0) location.href = "index.html";
-            if (idx === 1) location.href = "shiji.html";
-            if (idx === 3) location.href = "message.html";
-            if (idx === 4) location.href = "mine.html";
-        }
-    })
+/*
+ * 学号：24001010529 姓名：林洁
+ * 文件：search.html 内联脚本（搜索页交互）
+ * 功能：关键词搜索接 /api/lj_notes?keyword= ，支持搜索历史、分页加载更多、空状态
+ * 时间：2026-12-08
+ */
+
+/*接口前缀：file: 协议下直连后端，http 下用同源*/
+const LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+
+/*页面元素*/
+const lj_el = {
+    input: document.getElementById('lj_kw'),
+    btn: document.getElementById('lj_do_search'),
+    back: document.getElementById('lj_back'),
+    panel: document.getElementById('lj_panel_default'),
+    result: document.getElementById('lj_result_wrap'),
+    grid: document.getElementById('lj_result_grid'),
+    total: document.getElementById('lj_result_total'),
+    kwShow: document.getElementById('lj_result_kw'),
+    empty: document.getElementById('lj_result_empty'),
+    more: document.getElementById('lj_load_more'),
+    tabbar: document.getElementById('lj_tabbar'),
+    histWrap: document.getElementById('lj_hist_wrap'),
+    histChips: document.getElementById('lj_hist_chips'),
+    histClear: document.getElementById('lj_hist_clear')
+};
+
+/*搜索状态*/
+const LJ_STATE = {
+    kw: '',        //当前关键词
+    page: 1,       //当前页码
+    pageSize: 4,   //每页条数（一屏两列四张，便于演示「加载更多」分页）
+    total: 0,      //总条数
+    totalPage: 1,  //总页数
+    loading: false //是否正在请求，防重复点击
+};
+
+/*历史记录本地存储键与上限*/
+const LJ_HIST_KEY = 'lj_search_hist';
+const LJ_HIST_MAX = 10;
+
+/*函数名：lj_esc
+ *功能：转义用户输入与接口文本，避免 HTML 注入*/
+function lj_esc(lj_s) {
+    return String(lj_s == null ? '' : lj_s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+/*函数名：lj_read_hist
+ *功能：读取本地搜索历史，解析失败时返回空数组*/
+function lj_read_hist() {
+    try {
+        const lj_arr = JSON.parse(localStorage.getItem(LJ_HIST_KEY) || '[]');
+        return Array.isArray(lj_arr) ? lj_arr : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+/*函数名：lj_render_hist
+ *功能：把搜索历史渲染成可点击的小标签，无记录时隐藏整块*/
+function lj_render_hist() {
+    const lj_arr = lj_read_hist();
+    if (!lj_arr.length) {
+        lj_el.histWrap.style.display = 'none';
+        lj_el.histChips.innerHTML = '';
+        return;
+    }
+    lj_el.histWrap.style.display = 'block';
+    lj_el.histChips.innerHTML = lj_arr.map(function (lj_k) {
+        return '<span class="lj_hist_chip" data-kw="' + lj_esc(lj_k) + '">' + lj_esc(lj_k) + '</span>';
+    }).join('');
+}
+
+/*函数名：lj_push_hist
+ *功能：新关键词插到最前，去重后只保留最近 10 条*/
+function lj_push_hist(lj_kw) {
+    let lj_arr = lj_read_hist().filter(function (lj_k) {
+        return lj_k !== lj_kw;
+    });
+    lj_arr.unshift(lj_kw);
+    lj_arr = lj_arr.slice(0, LJ_HIST_MAX);
+    try {
+        localStorage.setItem(LJ_HIST_KEY, JSON.stringify(lj_arr));
+    } catch (e) {
+        /*隐私模式下写入失败不影响搜索*/
+    }
+    lj_render_hist();
+}
+
+/*函数名：lj_ratio_class
+ *功能：按 id 取模分配三种图片比例，让两列瀑布流有错落感*/
+function lj_ratio_class(lj_id) {
+    const lj_n = Number(lj_id) % 3;
+    if (lj_n === 0) return 'lj_ratio_sq';   //1:1
+    if (lj_n === 1) return 'lj_ratio_tall'; //3:4
+    return 'lj_ratio_wide';                 //4:3
+}
+
+/*函数名：lj_card_html
+ *功能：拼一张结果卡片的 HTML，字段与首页信息流保持一致*/
+function lj_card_html(lj_item) {
+    const lj_tags = Array.isArray(lj_item.tags) ? lj_item.tags : [];
+    const lj_cate = lj_item.category || (lj_tags[0] || '');
+    return '' +
+        '<div class="lj_sr_card" onclick="location.href=\'detail.html?id=' + encodeURIComponent(lj_item.id) + '\'">' +
+            '<div class="lj_sr_img ' + lj_ratio_class(lj_item.id) + '">' +
+                '<img src="' + lj_esc(lj_item.img) + '" alt="' + lj_esc(lj_item.title) + '" onerror="this.style.opacity=\'0.2\'">' +
+                (lj_cate ? '<span class="lj_sr_cate">' + lj_esc(lj_cate) + '</span>' : '') +
+            '</div>' +
+            '<p class="lj_sr_title">' + lj_esc(lj_item.title) + '</p>' +
+            '<div class="lj_sr_bottom">' +
+                '<div class="lj_sr_user">' +
+                    '<img src="' + lj_esc(lj_item.avatar) + '" alt="头像" onerror="this.style.opacity=\'0.2\'">' +
+                    '<span>' + lj_esc(lj_item.author) + '</span>' +
+                '</div>' +
+                '<span class="lj_sr_like">♡ ' + (lj_item.likeNum || 0) + '</span>' +
+            '</div>' +
+        '</div>';
+}
+
+/*函数名：lj_render_list
+ *功能：把接口返回的列表渲染进瀑布流；append 为 true 时追加，否则整体替换*/
+function lj_render_list(lj_list, lj_append) {
+    const lj_html = lj_list.map(lj_card_html).join('');
+    if (lj_append) {
+        lj_el.grid.insertAdjacentHTML('beforeend', lj_html);
+    } else {
+        lj_el.grid.innerHTML = lj_html;
+    }
+}
+
+/*函数名：lj_show_result
+ *功能：切换「默认面板 / 结果面板」，结果态隐藏底部导航*/
+function lj_show_result(lj_on) {
+    lj_el.panel.style.display = lj_on ? 'none' : 'block';
+    lj_el.result.style.display = lj_on ? 'block' : 'none';
+    lj_el.tabbar.style.display = lj_on ? 'none' : 'flex';
+    document.body.style.paddingBottom = lj_on ? '24px' : '';
+    window.scrollTo(0, 0);
+}
+
+/*函数名：lj_do_search
+ *功能：请求 /api/lj_notes?keyword= 搜索笔记；append 为 true 时加载下一页*/
+function lj_do_search(lj_kw, lj_append) {
+    lj_kw = String(lj_kw || '').trim();
+    if (!lj_kw) {
+        lj_el.input.focus();
+        return;
+    }
+    if (LJ_STATE.loading) return;
+
+    /*新关键词：重置页码并清空上一次结果*/
+    if (!lj_append) {
+        LJ_STATE.kw = lj_kw;
+        LJ_STATE.page = 1;
+        lj_el.grid.innerHTML = '';
+        lj_el.empty.style.display = 'none';
+        lj_el.more.style.display = 'none';
+        lj_el.kwShow.textContent = '「' + lj_kw + '」';
+        lj_show_result(true);
+        lj_push_hist(lj_kw);
+    }
+
+    LJ_STATE.loading = true;
+    lj_el.more.textContent = lj_append ? '加载中…' : '搜索中…';
+    if (!lj_append) {
+        lj_show_result(true);
+    }
+
+    const lj_url = LJ_API + '/api/lj_notes?keyword=' + encodeURIComponent(LJ_STATE.kw) +
+        '&page=' + LJ_STATE.page + '&pageSize=' + LJ_STATE.pageSize;
+
+    fetch(lj_url)
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+            LJ_STATE.loading = false;
+            const lj_data = (res && res.data) || {};
+            const lj_list = lj_data.list || [];
+            LJ_STATE.total = lj_data.total || 0;
+            LJ_STATE.totalPage = lj_data.totalPage || 1;
+
+            lj_el.total.textContent = LJ_STATE.total;
+
+            if (lj_list.length) {
+                lj_el.empty.style.display = 'none';
+                lj_render_list(lj_list, lj_append);
+            } else if (!lj_append) {
+                /*首页就没有数据：只显示空状态，不用假数据凑数*/
+                lj_el.empty.style.display = 'block';
+            }
+
+            /*还有下一页才显示「加载更多」*/
+            const lj_has_more = LJ_STATE.page < LJ_STATE.totalPage && lj_list.length > 0;
+            lj_el.more.style.display = lj_has_more ? 'block' : 'none';
+            lj_el.more.textContent = '加载更多';
+        })
+        .catch(function (lj_err) {
+            LJ_STATE.loading = false;
+            console.error('搜索接口失败：', lj_err);
+            lj_el.more.style.display = 'none';
+            if (!lj_append) {
+                lj_el.empty.style.display = 'block';
+                lj_el.empty.querySelector('.lj_result_empty_t').textContent = '搜索失败，请确认后端已启动';
+                lj_el.empty.querySelector('.lj_result_empty_s').textContent = '默认地址：http://localhost:8529';
+            }
+        });
+}
+
+/* ========== 事件绑定 ========== */
+
+/*点「搜索」按钮*/
+lj_el.btn.onclick = function () {
+    lj_do_search(lj_el.input.value, false);
+};
+
+/*输入框回车即搜索*/
+lj_el.input.addEventListener('keydown', function (lj_e) {
+    if (lj_e.key === 'Enter') {
+        lj_el.input.blur();
+        lj_do_search(lj_el.input.value, false);
+    }
+});
+
+/*返回：结果态回到默认面板，默认态回首页*/
+lj_el.back.onclick = function () {
+    if (LJ_STATE.kw && lj_el.result.style.display !== 'none') {
+        LJ_STATE.kw = '';
+        lj_el.input.value = '';
+        lj_el.grid.innerHTML = '';
+        lj_show_result(false);
+        lj_render_hist();
+    } else {
+        location.href = 'index.html';
+    }
+};
+
+/*加载更多：页码 +1 后追加*/
+lj_el.more.onclick = function () {
+    if (LJ_STATE.loading) return;
+    if (LJ_STATE.page >= LJ_STATE.totalPage) return;
+    LJ_STATE.page += 1;
+    lj_do_search(LJ_STATE.kw, true);
+};
+
+/*猜你想搜：点击即搜索（去掉里面的「热」角标文字）*/
+document.querySelectorAll('.guess-item').forEach(function (lj_item) {
+    lj_item.style.cursor = 'pointer';
+    lj_item.onclick = function () {
+        const lj_k = (lj_item.textContent || '').replace('热', '').trim();
+        lj_el.input.value = lj_k;
+        lj_do_search(lj_k, false);
+    };
+});
+
+/*热点榜单：点击标题即搜索*/
+document.querySelectorAll('.hot-item').forEach(function (lj_item) {
+    lj_item.style.cursor = 'pointer';
+    lj_item.onclick = function () {
+        const lj_span = lj_item.querySelector('.hot-text');
+        const lj_k = lj_span ? lj_span.textContent.trim() : '';
+        if (!lj_k) return;
+        lj_el.input.value = lj_k;
+        lj_do_search(lj_k, false);
+    };
+});
+
+/*搜索历史：点标签直接再搜一次；点清空删掉全部记录*/
+lj_el.histChips.onclick = function (lj_e) {
+    const lj_t = lj_e.target;
+    if (!lj_t.classList.contains('lj_hist_chip')) return;
+    const lj_k = lj_t.getAttribute('data-kw') || '';
+    lj_el.input.value = lj_k;
+    lj_do_search(lj_k, false);
+};
+
+lj_el.histClear.onclick = function () {
+    try {
+        localStorage.removeItem(LJ_HIST_KEY);
+    } catch (e) { /*忽略*/ }
+    lj_render_hist();
+};
+
+/*底部导航跳转逻辑，和其他页面完全统一*/
+const tabItems = document.querySelectorAll('.lj_tabbar .lj_tab_item');
+tabItems.forEach((item, idx) => {
+    item.onclick = function () {
+        tabItems.forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        if (idx === 0) location.href = "index.html";
+        if (idx === 1) location.href = "shiji.html";
+        if (idx === 2) location.href = "publish.html";
+        if (idx === 3) location.href = "message.html";
+        if (idx === 4) location.href = "mine.html";
+    }
+});
+
+/*首屏：渲染搜索历史；如果地址栏带了 ?keyword= 就直接搜（便于从别处跳转）*/
+lj_render_hist();
+const lj_url_kw = new URLSearchParams(location.search).get('keyword');
+if (lj_url_kw) {
+    lj_el.input.value = lj_url_kw;
+    lj_do_search(lj_url_kw, false);
+}
 </script>
 </body>
 </html>

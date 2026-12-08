@@ -1,0 +1,378 @@
+{
+  "lj_note": {
+    "count": 23,
+    "columns": [
+      {
+        "Field": "id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Comment": ""
+      },
+      {
+        "Field": "user_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Comment": ""
+      },
+      {
+        "Field": "title",
+        "Type": "varchar(60)",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "content",
+        "Type": "text",
+        "Null": "YES",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "img",
+        "Type": "varchar(255)",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "tags",
+        "Type": "json",
+        "Null": "YES",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "category",
+        "Type": "varchar(20)",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "ocr_text",
+        "Type": "text",
+        "Null": "YES",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "confidence",
+        "Type": "decimal(4,3)",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "need_review",
+        "Type": "tinyint(1)",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "create_time",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      }
+    ],
+    "rows": [
+      {
+        "id": 34,
+        "user_id": 5,
+        "title": "秋冬显白奶茶色",
+        "content": "秋冬显白奶茶色（演示数据：美甲频道）",
+        "img": "./img/lj_nail2.jpg",
+        "tags": [
+          "美甲",
+          "显白"
+        ],
+        "category": "美甲",
+        "ocr_text": "",
+        "confidence": "0.000",
+        "need_review": 0,
+        "create_time": "2026-12-08 05:34:00"
+      },
+      {
+        "id": 33,
+        "user_id": 4,
+        "title": "短甲也能做的猫眼",
+        "content": "短甲也能做的猫眼（演示数据：美甲频道）",
+        "img": "./img/lj_nail1.jpg",
+        "tags": [
+          "美甲",
+          "猫眼"
+        ],
+        "category": "美甲",
+        "ocr_text": "",
+        "confidence": "0.000",
+        "need_review": 0,
+        "create_time": "2026-12-08 04:27:00"
+      },
+      {
+        "id": 32,
+        "user_id": 2,
+        "title": "早 C 晚 A 一个月记录",
+        "content": "早 C 晚 A 一个月记录（演示数据：护肤频道）",
+        "img": "./img/lj_skin2.jpg",
+        "tags": [
+          "护肤",
+          "成分"
+        ],
+        "category": "护肤",
+        "ocr_text": "",
+        "confidence": "0.000",
+        "need_review": 0,
+        "create_time": "2026-12-07 03:20:00"
+      },
+      {
+        "id": 31,
+        "user_id": 3,
+        "title": "油皮换季维稳清单",
+        "content": "油皮换季维稳清单（演示数据：护肤频道）",
+        "img": "./img/lj_skin1.jpg",
+        "tags": [
+          "护肤",
+          "换季"
+        ],
+        "category": "护肤",
+        "ocr_text": "",
+        "confidence": "0.000",
+        "need_review": 0,
+        "create_time": "2026-12-07 02:13:00"
+      },
+      {
+        "id": 30,
+        "user_id": 5,
+        "title": "山茶花开时",
+        "content": "山茶花开时（演示数据：短剧频道）",
+        "img": "./img/lj_drama3.jpg",
+        "tags": [
+          "短剧",
+          "全44集",
+          "877万播放"
+        ],
+        "category": "短剧",
+        "ocr_text": "",
+        "confidence": "0.000",
+        "need_review": 0,
+        "create_time": "2026-12-07 01:06:00"
+      },
+      {
+        "id": 29,
+        "user_id": 4,
+        "title": "长夜微光",
+        "content": "长夜微光（演示数据：短剧频道）",
+        "img": "./img/lj_drama2.jpg",
+        "tags": [
+          "短剧",
+          "全100集",
+          "329万播放"
+        ],
+        "category": "短剧",
+        "ocr_text": "",
+        "confidence": "0.000",
+        "need_review": 0,
+        "create_time": "2026-12-07 09:59:00"
+      }
+    ]
+  },
+  "lj_user": {
+    "count": 6,
+    "columns": [
+      {
+        "Field": "id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Comment": ""
+      },
+      {
+        "Field": "nickname",
+        "Type": "varchar(50)",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "avatar",
+        "Type": "varchar(255)",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "phone",
+        "Type": "varchar(20)",
+        "Null": "YES",
+        "Key": "UNI",
+        "Comment": "手机号，登录账号"
+      },
+      {
+        "Field": "password",
+        "Type": "varchar(255)",
+        "Null": "YES",
+        "Key": "",
+        "Comment": "scrypt盐哈希"
+      },
+      {
+        "Field": "role",
+        "Type": "tinyint",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      }
+    ],
+    "rows": [
+      {
+        "id": 8,
+        "nickname": "管理员林洁",
+        "avatar": "./img/avatar_mine.jpg",
+        "phone": "13800000000",
+        "password": "scrypt$cc2f6b50b71ca2c94c5e0f0935b9331d$1f2c47e2a0fdd1c99864…",
+        "role": 1
+      },
+      {
+        "id": 5,
+        "nickname": "满一玛玛",
+        "avatar": "./img/avatar1.jpg",
+        "phone": null,
+        "password": null,
+        "role": 0
+      },
+      {
+        "id": 4,
+        "nickname": "小米求职",
+        "avatar": "./img/avatar3.jpg",
+        "phone": null,
+        "password": null,
+        "role": 0
+      },
+      {
+        "id": 3,
+        "nickname": "怪我太天真",
+        "avatar": "./img/avatar2.jpg",
+        "phone": null,
+        "password": null,
+        "role": 0
+      },
+      {
+        "id": 2,
+        "nickname": "木木",
+        "avatar": "./img/avatar1.jpg",
+        "phone": null,
+        "password": null,
+        "role": 0
+      },
+      {
+        "id": 1,
+        "nickname": "林大宝😈",
+        "avatar": "./img/avatar_mine.jpg",
+        "phone": null,
+        "password": null,
+        "role": 0
+      }
+    ]
+  },
+  "lj_comment": {
+    "count": 8,
+    "columns": [
+      {
+        "Field": "id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Comment": ""
+      },
+      {
+        "Field": "note_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Comment": ""
+      },
+      {
+        "Field": "user_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Comment": ""
+      },
+      {
+        "Field": "content",
+        "Type": "varchar(500)",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "like_num",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      },
+      {
+        "Field": "create_time",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "",
+        "Comment": ""
+      }
+    ],
+    "rows": [
+      {
+        "id": 8,
+        "note_id": 8,
+        "user_id": 4,
+        "content": "第一张图也太好看了吧",
+        "like_num": 11,
+        "create_time": "2026-12-08 05:23:47"
+      },
+      {
+        "id": 7,
+        "note_id": 7,
+        "user_id": 3,
+        "content": "学到了，谢谢博主",
+        "like_num": 234,
+        "create_time": "2026-12-08 05:23:47"
+      },
+      {
+        "id": 6,
+        "note_id": 6,
+        "user_id": 2,
+        "content": "请问是在哪家店做的呀",
+        "like_num": 197,
+        "create_time": "2026-12-08 05:23:47"
+      },
+      {
+        "id": 5,
+        "note_id": 5,
+        "user_id": 1,
+        "content": "按这个方法试了一周，确实有变化",
+        "like_num": 160,
+        "create_time": "2026-12-08 05:23:47"
+      },
+      {
+        "id": 4,
+        "note_id": 4,
+        "user_id": 4,
+        "content": "拍得好有氛围感",
+        "like_num": 123,
+        "create_time": "2026-12-08 05:23:47"
+      },
+      {
+        "id": 3,
+        "note_id": 3,
+        "user_id": 3,
+        "content": "太真实了，我也是这样",
+        "like_num": 86,
+        "create_time": "2026-12-08 05:23:47"
+      }
+    ]
+  }
+}

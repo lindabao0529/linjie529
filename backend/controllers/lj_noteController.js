@@ -48,7 +48,7 @@ function lj_parse_tags(lj_tags) {
 
 /**
  * 函数名：lj_row_to_note
- * 功能：把数据库行(note JOIN user)映射成前端约定的字段结构，
+ * 功能：把数据库行(note JOIN lj_user)映射成前端约定的字段结构，
  *       保留 author / avatar / likeNum / createTime 等原有字段名
  */
 function lj_row_to_note(lj_row) {
@@ -114,17 +114,91 @@ exports.lj_generate = async (req, res) => {
 
 /**
  * 接口：GET /api/lj_notes
- * 功能：返回全部笔记（note 表 JOIN user 表），按 id 倒序（新发布在前）
+ * 参数（均为可选）：
+ *   category  分类筛选，如「彩妆」
+ *   keyword   关键词搜索，匹配标题 / 正文 / 标签
+ *   page      页码，从 1 开始，默认 1
+ *   pageSize  每页条数，默认 9，最大 50
+ * 功能：返回分页后的笔记列表（note 表 JOIN lj_user 表），按 id 倒序（新发布在前）
+ *       不传任何参数时等价于原来的全量列表，保证首页旧代码不受影响
  */
 exports.lj_list = async (req, res) => {
   try {
-    const [lj_rows] = await lj_db.query(
-      'SELECT n.*, u.nickname, u.avatar FROM note n LEFT JOIN user u ON n.user_id = u.id ORDER BY n.id DESC'
+    const lj_cate = String(req.query.category || '').trim();
+    const lj_kw = String(req.query.keyword || '').trim();
+    const lj_page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const lj_size = Math.min(50, Math.max(1, parseInt(req.query.pageSize, 10) || 9));
+
+    // 动态拼接 WHERE 条件（用 ? 占位，防 SQL 注入）
+    let lj_where = ' WHERE 1 = 1';
+    const lj_params = [];
+
+    if (lj_cate && lj_cate !== '全部') {
+      lj_where += ' AND n.category = ?';
+      lj_params.push(lj_cate);
+    }
+    if (lj_kw) {
+      lj_where += ' AND (n.title LIKE ? OR n.content LIKE ? OR n.tags LIKE ?)';
+      const lj_like = '%' + lj_kw + '%';
+      lj_params.push(lj_like, lj_like, lj_like);
+    }
+
+    // 先查总数，用于前端算总页数
+    const [lj_count_rows] = await lj_db.query(
+      'SELECT COUNT(*) AS c FROM lj_note n LEFT JOIN lj_user u ON n.user_id = u.id' + lj_where,
+      lj_params
     );
-    const lj_list = lj_rows.map(lj_row_to_note);
-    res.json({ code: 0, msg: '查询成功', data: { total: lj_list.length, list: lj_list } });
+    const lj_total = lj_count_rows[0].c;
+
+    // 再查当前页数据（LIMIT/OFFSET 用数字拼接，值已做整数收敛）
+    const lj_offset = (lj_page - 1) * lj_size;
+    const [lj_rows] = await lj_db.query(
+      'SELECT n.*, u.nickname, u.avatar FROM lj_note n LEFT JOIN lj_user u ON n.user_id = u.id'
+        + lj_where + ' ORDER BY n.id DESC LIMIT ' + lj_size + ' OFFSET ' + lj_offset,
+      lj_params
+    );
+
+    res.json({
+      code: 0,
+      msg: '查询成功',
+      data: {
+        total: lj_total,
+        page: lj_page,
+        pageSize: lj_size,
+        totalPage: Math.max(1, Math.ceil(lj_total / lj_size)),
+        category: lj_cate,
+        keyword: lj_kw,
+        list: lj_rows.map(lj_row_to_note)
+      }
+    });
   } catch (lj_err) {
     console.error('笔记列表查询失败：', lj_err.message);
+    res.json({ code: 1, msg: '查询失败：' + lj_err.message, data: null });
+  }
+};
+
+/**
+ * 接口：GET /api/lj_notes/detail?id=3
+ * 功能：按 id 查单条笔记（note 表 JOIN lj_user 表），字段结构与列表接口一致
+ *       id 不存在或非数字返回 { code:1, msg:'笔记不存在', data:null }
+ */
+exports.lj_detail = async (req, res) => {
+  try {
+    const lj_id = parseInt(req.query.id, 10);
+    console.log('详情接口收到参数 id =', req.query.id);
+    if (!lj_id || lj_id < 1) {
+      return res.json({ code: 1, msg: '笔记不存在', data: null });
+    }
+    const [lj_rows] = await lj_db.query(
+      'SELECT n.*, u.nickname, u.avatar FROM lj_note n LEFT JOIN lj_user u ON n.user_id = u.id WHERE n.id = ? LIMIT 1',
+      [lj_id]
+    );
+    if (!lj_rows.length) {
+      return res.json({ code: 1, msg: '笔记不存在', data: null });
+    }
+    res.json({ code: 0, msg: '查询成功', data: lj_row_to_note(lj_rows[0]) });
+  } catch (lj_err) {
+    console.error('笔记详情查询失败：', lj_err.message);
     res.json({ code: 1, msg: '查询失败：' + lj_err.message, data: null });
   }
 };
@@ -159,7 +233,7 @@ exports.lj_create = async (req, res) => {
     };
 
     const [lj_result] = await lj_db.query(
-      'INSERT INTO note (user_id, title, content, img, tags, category, ocr_text, confidence, need_review) VALUES (1, ?, ?, ?, ?, ?, ?, 0, 0)',
+      'INSERT INTO lj_note (user_id, title, content, img, tags, category, ocr_text, confidence, need_review) VALUES (1, ?, ?, ?, ?, ?, ?, 0, 0)',
       [lj_note.title, lj_note.content, lj_note.img, lj_note.tags, lj_note.category, lj_note.ocr_text]
     );
 

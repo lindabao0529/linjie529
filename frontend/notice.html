@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 通知页 notice.html 时间：2026-12-08-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>通知｜仿小红书</title>
+    <!--本地字体图标-->
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <!--公共样式 + 通知页专属样式-->
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_notice.css">
+</head>
+<body>
+    <!--页头：左 < 返回 + 居中标题-->
+    <header class="lj_nt_header">
+        <span class="lj_nt_back" onclick="history.length > 1 ? history.back() : location.href='message.html'">&lt;</span>
+        <span class="lj_nt_title">通知</span>
+        <span class="lj_nt_readall" id="lj_nt_readall">全部已读</span>
+    </header>
+
+    <!--三个分类 tab：赞和收藏 / 新增关注 / 评论和@-->
+    <nav class="lj_nt_tabs" id="lj_nt_tabs">
+        <span class="lj_nt_tab active" data-type="like">赞和收藏<span class="lj_nt_badge" id="lj_badge_like"></span></span>
+        <span class="lj_nt_tab" data-type="follow">新增关注<span class="lj_nt_badge" id="lj_badge_follow"></span></span>
+        <span class="lj_nt_tab" data-type="comment">评论和@<span class="lj_nt_badge" id="lj_badge_comment"></span></span>
+    </nav>
+
+    <!--通知列表-->
+    <main class="lj_nt_wrap">
+        <div class="lj_nt_list" id="lj_nt_list"></div>
+
+        <!--加载中-->
+        <div class="lj_nt_state" id="lj_nt_loading">
+            <span class="lj_nt_spinner"></span>
+            <p>正在加载通知…</p>
+        </div>
+
+        <!--空状态-->
+        <div class="lj_nt_state" id="lj_nt_empty" style="display:none;">
+            <div class="lj_nt_empty_icon">🔔</div>
+            <p class="lj_nt_empty_title">这里还没有新通知</p>
+            <p class="lj_nt_empty_sub">去首页逛逛，和更多红薯聊聊天吧</p>
+            <button class="lj_nt_empty_btn" onclick="location.href='index.html'">去首页看看</button>
+        </div>
+
+        <!--加载失败-->
+        <div class="lj_nt_state" id="lj_nt_error" style="display:none;">
+            <div class="lj_nt_empty_icon">⚠️</div>
+            <p class="lj_nt_empty_title">通知加载失败</p>
+            <p class="lj_nt_empty_sub" id="lj_nt_error_msg">请检查后端服务是否已启动</p>
+            <button class="lj_nt_empty_btn" id="lj_nt_retry">重新加载</button>
+        </div>
+    </main>
+
+    <!--页脚：项目信息-->
+    <footer class="lj_nt_footer">
+        <p>仿小红书 · 高级网页设计I 三级项目</p>
+        <p>数据来自 lj_comment / lj_note / lj_user 三张表</p>
+    </footer>
+
+    <!--底部轻提示-->
+    <div class="lj_toast" id="lj_toast"></div>
+
+<script>
+/* ============================================================
+   通知页脚本
+   1) 从 /api/lj_notices?type= 拉取点赞、关注、评论三类通知
+   2) tab 点击切换分类，同步地址栏参数（可用 notice.html?type=comment 直入）
+   3) 点击通知条目跳到对应笔记详情页
+   ============================================================ */
+
+// 接口前缀：用 file:// 直接打开页面时指向本地 8529 端口
+var LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+
+var LJ_TYPE_TEXT = {
+    like: '赞和收藏',
+    follow: '新增关注',
+    comment: '评论和@'
+};
+
+var lj_state = {
+    type: 'like',
+    cache: {},          // 已加载过的分类缓存，切回时不重复请求
+    readKey: 'lj_notice_read'
+};
+
+/* 读取已读记录（本地存储，键 lj_notice_read，值为通知 id 数组） */
+function lj_get_read() {
+    try {
+        var lj_raw = localStorage.getItem(lj_state.readKey);
+        var lj_arr = lj_raw ? JSON.parse(lj_raw) : [];
+        return Array.isArray(lj_arr) ? lj_arr : [];
+    } catch (lj_err) {
+        return [];
+    }
+}
+
+/* 保存已读记录 */
+function lj_set_read(lj_arr) {
+    try { localStorage.setItem(lj_state.readKey, JSON.stringify(lj_arr)); } catch (lj_err) {}
+}
+
+/* HTML 转义，防止接口里的特殊字符破坏结构 */
+function lj_esc(lj_str) {
+    return String(lj_str == null ? '' : lj_str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* toast 轻提示 */
+var lj_toast_timer = null;
+function lj_toast(lj_msg) {
+    var lj_t = document.getElementById('lj_toast');
+    lj_t.textContent = lj_msg;
+    lj_t.classList.add('show');
+    clearTimeout(lj_toast_timer);
+    lj_toast_timer = setTimeout(function () { lj_t.classList.remove('show'); }, 1800);
+}
+
+/* 显示/隐藏三种状态 */
+function lj_show_state(lj_which) {
+    document.getElementById('lj_nt_loading').style.display = lj_which === 'loading' ? 'flex' : 'none';
+    document.getElementById('lj_nt_empty').style.display = lj_which === 'empty' ? 'flex' : 'none';
+    document.getElementById('lj_nt_error').style.display = lj_which === 'error' ? 'flex' : 'none';
+    document.getElementById('lj_nt_list').style.display = lj_which === 'list' ? 'block' : 'none';
+}
+
+/* 渲染单条通知 */
+function lj_render_item(lj_item) {
+    var lj_read = lj_get_read();
+    var lj_is_read = lj_read.indexOf(lj_item.id) !== -1;
+    var lj_note_box = lj_item.noteImg
+        ? '<div class="lj_nt_note"><img src="' + lj_esc(lj_item.noteImg) + '" alt="笔记封面" loading="lazy"></div>'
+        : '';
+    var lj_sub = lj_item.subText
+        ? '<p class="lj_nt_sub">' + lj_esc(lj_item.subText) + '</p>'
+        : '';
+    var lj_time = lj_item.time ? '<span class="lj_nt_time">' + lj_esc(lj_item.time) + '</span>' : '';
+
+    return '<div class="lj_nt_item' + (lj_is_read ? ' is_read' : '') + '" data-id="' + lj_esc(lj_item.id) + '"' +
+        ' data-note="' + (lj_item.noteId || 0) + '">' +
+        '<div class="lj_nt_avatar"><img src="' + lj_esc(lj_item.avatar) + '" alt="头像"></div>' +
+        '<div class="lj_nt_body">' +
+            '<p class="lj_nt_text">' + lj_esc(lj_item.text) + '</p>' +
+            lj_sub +
+            lj_time +
+        '</div>' +
+        lj_note_box +
+        '</div>';
+}
+
+/* 绑定条目点击：标记已读并跳转详情 */
+function lj_bind_items() {
+    var lj_items = document.querySelectorAll('.lj_nt_item');
+    lj_items.forEach(function (lj_el) {
+        lj_el.onclick = function () {
+            var lj_id = lj_el.getAttribute('data-id');
+            var lj_note = parseInt(lj_el.getAttribute('data-note'), 10) || 0;
+            var lj_read = lj_get_read();
+            if (lj_read.indexOf(lj_id) === -1) {
+                lj_read.push(lj_id);
+                lj_set_read(lj_read);
+                lj_el.classList.add('is_read');
+            }
+            if (lj_note > 0) {
+                location.href = 'detail.html?id=' + lj_note;
+            } else {
+                lj_toast('该用户暂无可跳转的笔记');
+            }
+        };
+    });
+}
+
+/* 更新 tab 上未读小红点 */
+function lj_update_badges() {
+    var lj_read = lj_get_read();
+    ['like', 'follow', 'comment'].forEach(function (lj_type) {
+        var lj_badge = document.getElementById('lj_badge_' + lj_type);
+        var lj_list = lj_state.cache[lj_type] || [];
+        var lj_unread = lj_list.filter(function (lj_it) {
+            return lj_read.indexOf(lj_it.id) === -1;
+        }).length;
+        lj_badge.textContent = lj_unread > 0 ? (lj_unread > 99 ? '99+' : lj_unread) : '';
+    });
+}
+
+/* 拉取某一类通知 */
+function lj_load(lj_type) {
+    lj_state.type = lj_type;
+    document.querySelectorAll('.lj_nt_tab').forEach(function (lj_tab) {
+        lj_tab.classList.toggle('active', lj_tab.getAttribute('data-type') === lj_type);
+    });
+
+    // 已缓存直接渲染
+    if (lj_state.cache[lj_type]) {
+        lj_render(lj_state.cache[lj_type]);
+        return;
+    }
+
+    lj_show_state('loading');
+    fetch(LJ_API + '/api/lj_notices?type=' + lj_type)
+        .then(function (lj_res) { return lj_res.json(); })
+        .then(function (lj_json) {
+            if (!lj_json || lj_json.code !== 0 || !lj_json.data) {
+                throw new Error(lj_json && lj_json.msg ? lj_json.msg : '接口返回异常');
+            }
+            lj_state.cache[lj_type] = lj_json.data.list || [];
+            lj_render(lj_state.cache[lj_type]);
+        })
+        .catch(function (lj_err) {
+            document.getElementById('lj_nt_error_msg').textContent =
+                '请求 /api/lj_notices 失败：' + (lj_err.message || '未知错误');
+            lj_show_state('error');
+        });
+}
+
+/* 渲染列表 */
+function lj_render(lj_list) {
+    if (!lj_list || lj_list.length === 0) {
+        lj_show_state('empty');
+        lj_update_badges();
+        return;
+    }
+    document.getElementById('lj_nt_list').innerHTML = lj_list.map(lj_render_item).join('');
+    lj_show_state('list');
+    lj_bind_items();
+    lj_update_badges();
+}
+
+/* 初始化：读取地址栏参数，默认赞和收藏 */
+(function lj_init() {
+    var lj_type = new URLSearchParams(location.search).get('type') || 'like';
+    if (!LJ_TYPE_TEXT[lj_type]) lj_type = 'like';
+    document.title = LJ_TYPE_TEXT[lj_type] + '｜仿小红书通知';
+
+    document.querySelectorAll('.lj_nt_tab').forEach(function (lj_tab) {
+        lj_tab.onclick = function () {
+            var lj_t = lj_tab.getAttribute('data-type');
+            if (lj_t === lj_state.type) return;
+            document.title = LJ_TYPE_TEXT[lj_t] + '｜仿小红书通知';
+            history.replaceState(null, '', 'notice.html?type=' + lj_t);
+            lj_load(lj_t);
+        };
+    });
+
+    document.getElementById('lj_nt_retry').onclick = function () {
+        delete lj_state.cache[lj_state.type];
+        lj_load(lj_state.type);
+    };
+
+    document.getElementById('lj_nt_readall').onclick = function () {
+        var lj_read = lj_get_read();
+        (lj_state.cache[lj_state.type] || []).forEach(function (lj_it) {
+            if (lj_read.indexOf(lj_it.id) === -1) lj_read.push(lj_it.id);
+        });
+        lj_set_read(lj_read);
+        document.querySelectorAll('.lj_nt_item').forEach(function (lj_el) {
+            lj_el.classList.add('is_read');
+        });
+        lj_update_badges();
+        lj_toast('已将「' + LJ_TYPE_TEXT[lj_state.type] + '」全部标为已读');
+    };
+
+    lj_load(lj_type);
+})();
+</script>
+</body>
+</html>

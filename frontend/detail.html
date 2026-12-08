@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 笔记详情页 时间：2026-12-07-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>笔记详情｜仿小红书</title>
+    <!--本地字体图标-->
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <!--公共样式 + 详情页专属样式-->
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_detail.css">
+</head>
+<body>
+    <!--加载中 / 失败提示-->
+    <div class="lj_detail_tip" id="lj_detail_tip"></div>
+
+    <!--页头：返回箭头 + 作者信息 + 关注按钮 + 分享-->
+    <header class="lj_detail_header" id="lj_detail_header" style="display:none;">
+        <span class="lj_detail_back" id="lj_detail_back">←</span>
+        <div class="lj_detail_user">
+            <img id="lj_detail_avatar" src="./img/avatar1.jpg" alt="头像">
+            <span id="lj_detail_nickname">加载中…</span>
+        </div>
+        <button class="lj_detail_follow" id="lj_detail_follow">关注</button>
+        <span class="lj_detail_share" id="lj_action_share">↗</span>
+    </header>
+
+    <!--主体：大图（全宽清晰展示）+ 标题 + 正文 + 话题标签 + 评论区 + 相关推荐-->
+    <main class="lj_detail_wrap" id="lj_detail_wrap" style="display:none;">
+        <div class="lj_detail_imgbox">
+            <!--注意：不能写 src=""，空 src 会立刻触发 onerror 把图片变灰，真实地址由 lj_detail.js 填入-->
+            <img id="lj_detail_img" alt="笔记图片" onerror="this.style.opacity='0.2'">
+        </div>
+        <div class="lj_detail_body">
+            <h1 class="lj_detail_title" id="lj_detail_title"></h1>
+            <p class="lj_detail_content" id="lj_detail_content"></p>
+            <div class="lj_detail_tags" id="lj_detail_tags"></div>
+            <div class="lj_detail_meta" id="lj_detail_meta"></div>
+        </div>
+
+        <!--评论区：3 条示例评论-->
+        <div class="lj_detail_comments">
+            <h2 class="lj_detail_sec_title">共 <span id="lj_comment_count">3</span> 条评论 <span class="lj_detail_sec_icon">≡</span></h2>
+            <div id="lj_comment_list"></div>
+        </div>
+
+        <!--相关推荐：双列 4 条-->
+        <div class="lj_detail_related">
+            <h2 class="lj_detail_sec_title">相关推荐</h2>
+            <div class="lj_detail_rel_grid" id="lj_rel_grid"></div>
+        </div>
+    </main>
+
+    <!--底部固定栏：评论输入 + 点赞 / 收藏 / 评论数（无底部导航栏）-->
+    <div class="lj_detail_inputbar" id="lj_detail_inputbar" style="display:none;">
+        <input type="text" id="lj_comment_input" placeholder="说点什么...">
+        <div class="lj_detail_action" id="lj_action_like">
+            <span class="lj_detail_action_icon" id="lj_like_icon">♡</span>
+            <span class="lj_detail_action_num" id="lj_like_num">0</span>
+        </div>
+        <div class="lj_detail_action" id="lj_action_collect">
+            <span class="lj_detail_action_icon" id="lj_collect_icon">☆</span>
+            <span class="lj_detail_action_num" id="lj_collect_num">0</span>
+        </div>
+        <div class="lj_detail_action" id="lj_action_comment">
+            <span class="lj_detail_action_icon">💬</span>
+            <span class="lj_detail_action_num" id="lj_comment_num">3</span>
+        </div>
+    </div>
+
+    <script src="lj_detail.js"></script>
+</body>
+</html>

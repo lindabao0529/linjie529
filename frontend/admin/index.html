@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 后台仪表盘 admin/index.html 时间：2026-12-08-->
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仪表盘｜仿小红书后台</title>
+    <link rel="stylesheet" href="admin.css?v=2026120804">
+</head>
+
+<body>
+    <div class="lj_admin_layout">
+        <aside class="lj_admin_side"></aside>
+
+        <main class="lj_admin_body">
+            <div class="lj_admin_topbar">
+                <h1 class="lj_admin_title">数据概览 <small>数据全部来自 /api/lj_admin/stats</small></h1>
+                <div class="lj_admin_who" id="lj_who"></div>
+            </div>
+
+            <!--三个总量卡片-->
+            <div class="lj_admin_stat_grid">
+                <div class="lj_admin_stat_card">
+                    <p class="name">笔记总数</p>
+                    <p class="num note" id="lj_num_note">-</p>
+                </div>
+                <div class="lj_admin_stat_card">
+                    <p class="name">注册用户</p>
+                    <p class="num user" id="lj_num_user">-</p>
+                </div>
+                <div class="lj_admin_stat_card">
+                    <p class="name">评论总数</p>
+                    <p class="num comment" id="lj_num_comment">-</p>
+                </div>
+            </div>
+
+            <!--三个图表-->
+            <div class="lj_admin_chart_grid">
+                <div class="lj_admin_chart_card" style="flex:2">
+                    <h3>近 7 日笔记发布趋势</h3>
+                    <div class="lj_admin_chart" id="lj_chart_trend"></div>
+                </div>
+                <div class="lj_admin_chart_card">
+                    <h3>内容分类分布</h3>
+                    <div class="lj_admin_chart" id="lj_chart_cate"></div>
+                </div>
+            </div>
+
+            <div class="lj_admin_chart_grid" style="margin-top:14px">
+                <div class="lj_admin_chart_card">
+                    <h3>评论最多的笔记 Top 5</h3>
+                    <div class="lj_admin_chart" id="lj_chart_hot"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../lib/echarts.min.js"></script>
+    <script src="admin.js"></script>
+    <script>
+        const ljLib = window.lj_admin_lib;
+
+        //未登录直接跳登录页
+        if (!ljLib.require_login()) throw new Error('未登录');
+
+        ljLib.side('index');
+        document.getElementById('lj_who').textContent =
+            '管理员：' + (ljLib.admin().nickname || '管理员');
+
+        //图表通用深色配置
+        const ljAxisStyle = {
+            axisLine: { lineStyle: { color: '#3a3a3c' } },
+            axisLabel: { color: '#9a9a9a', fontSize: 11 },
+            splitLine: { lineStyle: { color: '#262628' } }
+        };
+
+        let ljTrendChart = null;
+        let ljCateChart = null;
+        let ljHotChart = null;
+
+        async function ljLoadStats() {
+            try {
+                const ljRes = await ljLib.fetch('/stats');
+                if (ljRes.code !== 0) {
+                    ljLib.toast(ljRes.msg || '统计加载失败', 'err');
+                    return;
+                }
+
+                const ljData = ljRes.data;
+
+                //数字卡
+                document.getElementById('lj_num_note').textContent = ljData.total.note;
+                document.getElementById('lj_num_user').textContent = ljData.total.user;
+                document.getElementById('lj_num_comment').textContent = ljData.total.comment;
+
+                //折线：近 7 日发布量
+                ljTrendChart = echarts.init(document.getElementById('lj_chart_trend'));
+                ljTrendChart.setOption({
+                    animation: false,
+                    tooltip: { trigger: 'axis' },
+                    grid: { left: 40, right: 20, top: 30, bottom: 30 },
+                    xAxis: Object.assign({ type: 'category', data: ljData.trend.days }, ljAxisStyle),
+                    yAxis: Object.assign({ type: 'value', minInterval: 1 }, ljAxisStyle),
+                    series: [{
+                        name: '发布笔记',
+                        type: 'line',
+                        smooth: true,
+                        symbolSize: 7,
+                        data: ljData.trend.counts,
+                        itemStyle: { color: '#ff2442' },
+                        lineStyle: { width: 3, color: '#ff2442' },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(255,36,66,0.42)' },
+                                { offset: 1, color: 'rgba(255,36,66,0.02)' }
+                            ])
+                        }
+                    }]
+                });
+
+                //饼图：分类分布
+                ljCateChart = echarts.init(document.getElementById('lj_chart_cate'));
+                ljCateChart.setOption({
+                    animation: false,
+                    tooltip: { trigger: 'item', formatter: '{b}：{c} 条（{d}%）' },
+                    legend: {
+                        type: 'scroll',
+                        bottom: 0,
+                        textStyle: { color: '#9a9a9a', fontSize: 11 },
+                        itemWidth: 9,
+                        itemHeight: 9
+                    },
+                    series: [{
+                        type: 'pie',
+                        radius: ['38%', '64%'],
+                        center: ['50%', '44%'],
+                        avoidLabelOverlap: true,
+                        itemStyle: { borderColor: '#1c1c1e', borderWidth: 2 },
+                        label: { color: '#c9c9c9', fontSize: 11 },
+                        data: ljData.category
+                    }]
+                });
+
+                //横向柱状：评论最多的笔记
+                const ljNames = ljData.hotNote.map(n => n.name.length > 12 ? n.name.slice(0, 12) + '…' : n.name).reverse();
+                const ljVals = ljData.hotNote.map(n => n.value).reverse();
+
+                ljHotChart = echarts.init(document.getElementById('lj_chart_hot'));
+                ljHotChart.setOption({
+                    animation: false,
+                    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                    grid: { left: 150, right: 40, top: 20, bottom: 24 },
+                    xAxis: Object.assign({ type: 'value', minInterval: 1 }, ljAxisStyle),
+                    yAxis: Object.assign({
+                        type: 'category',
+                        data: ljNames,
+                        axisLabel: { color: '#b0b0b0', fontSize: 11 }
+                    }, { axisLine: ljAxisStyle.axisLine, splitLine: ljAxisStyle.splitLine }),
+                    series: [{
+                        name: '评论数',
+                        type: 'bar',
+                        barWidth: 13,
+                        data: ljVals,
+                        itemStyle: {
+                            borderRadius: [0, 7, 7, 0],
+                            color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                { offset: 0, color: '#ff2442' },
+                                { offset: 1, color: '#ff7b8a' }
+                            ])
+                        }
+                    }]
+                });
+
+                //窗口变化时重绘，保证自适应
+                window.onresize = function () {
+                    ljTrendChart && ljTrendChart.resize();
+                    ljCateChart && ljCateChart.resize();
+                    ljHotChart && ljHotChart.resize();
+                };
+            } catch (ljErr) {
+                console.error(ljErr);
+                ljLib.toast('统计数据加载失败，请确认后端已启动', 'err');
+            }
+        }
+
+        ljLoadStats();
+    </script>
+</body>
+
+</html>

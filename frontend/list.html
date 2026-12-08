@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 栏目/列表页 list.html 时间：2026-12-08-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发现栏目｜仿小红书</title>
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_icons.css">
+    <link rel="stylesheet" href="lj_pages.css">
+    <style>
+        /*列表页专属：顶部搜索框（复用公共样式，仅此处补充）*/
+        .lj_list_search{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            background:#1c1c1e;
+            border-radius:18px;
+            padding:9px 14px;
+            margin-bottom:12px;
+        }
+        .lj_list_search .lj_svg_icon{ flex-shrink:0; }
+        .lj_list_search input{
+            flex:1;
+            background:transparent;
+            color:#fff;
+            font-size:13px;
+        }
+        .lj_list_search input::placeholder{ color:#666; }
+        .lj_list_clear{
+            color:#666;
+            font-size:13px;
+            cursor:pointer;
+            display:none;
+        }
+        /*结果统计行*/
+        .lj_list_count{
+            font-size:12px;
+            color:#666;
+            padding:0 2px 10px;
+        }
+        .lj_list_count b{ color:#ff2442; font-weight:normal; }
+    </style>
+</head>
+<body class="lj_pg_body">
+
+    <!--页头：返回 + 标题 + 搜索入口-->
+    <header class="lj_pg_header">
+        <span class="lj_pg_back" onclick="history.back()">&lt;</span>
+        <span class="lj_pg_title">发现栏目</span>
+        <span class="lj_pg_action" onclick="location.href='search.html'">
+            <svg class="lj_svg_icon lj_svg_icon--white" style="width:20px;height:20px;"><use href="#lj-search"></use></svg>
+        </span>
+    </header>
+
+    <!--主体：搜索 + 分类筛选 + 卡片列表 + 分页-->
+    <main class="lj_pg_main">
+
+        <!--本页内搜索：输入即过滤（对应「搜索过滤」JS 效果）-->
+        <div class="lj_list_search">
+            <svg class="lj_svg_icon" style="width:16px;height:16px;fill:#666;"><use href="#lj-search"></use></svg>
+            <input type="text" id="lj_keyword" placeholder="搜索笔记标题、正文或标签" autocomplete="off">
+            <span class="lj_list_clear" id="lj_clear">清空</span>
+        </div>
+
+        <!--分类筛选：点击即按 category 参数重新请求接口-->
+        <div class="lj_pg_chips" id="lj_chips">
+            <span class="lj_pg_chip active" data-cate="全部">全部</span>
+            <span class="lj_pg_chip" data-cate="美妆">美妆</span>
+            <span class="lj_pg_chip" data-cate="旅行">旅行</span>
+            <span class="lj_pg_chip" data-cate="校园">校园</span>
+            <span class="lj_pg_chip" data-cate="数码">数码</span>
+            <span class="lj_pg_chip" data-cate="家居">家居</span>
+            <span class="lj_pg_chip" data-cate="其他">其他</span>
+        </div>
+
+        <!--结果统计-->
+        <div class="lj_list_count" id="lj_count">正在加载…</div>
+
+        <!--卡片网格-->
+        <div class="lj_pg_grid" id="lj_grid"></div>
+
+        <!--加载 / 空状态-->
+        <div class="lj_pg_loading" id="lj_loading">正在从接口读取笔记…</div>
+        <div class="lj_pg_empty" id="lj_empty" style="display:none;">
+            <b>这里还什么都没有</b>
+            换个分类或关键词试试
+        </div>
+
+        <!--分页器-->
+        <div class="lj_pg_pager" id="lj_pager" style="display:none;">
+            <button id="lj_prev">上一页</button>
+            <span id="lj_pageinfo">第 1 / 1 页</span>
+            <button id="lj_next">下一页</button>
+        </div>
+    </main>
+
+    <!--页脚：保证每页结构完整（页头 / 主体 / 页脚）-->
+    <footer class="lj_pg_footer" id="lj_footer"></footer>
+
+    <!--本地 SVG 图标 + 公共脚本-->
+    <script src="lj_icons.js"></script>
+    <script src="lj_pages.js"></script>
+
+    <script>
+    /*
+     * list.html 页面脚本
+     * 功能：1) 调 GET /api/lj_notes 取分页数据渲染卡片网格
+     *       2) 分类 chips 切换，带 category 参数重新请求
+     *       3) 关键词输入防抖搜索，带 keyword 参数
+     *       4) 上一页 / 下一页翻页
+     *       5) 支持通过 URL 直接进入某个分类：list.html?category=旅行
+     */
+    (function () {
+        'use strict';
+
+        var lj_lib = window.lj_lib;
+        var LJ_PAGE_SIZE = 6;                  //每页 6 条，10 条数据刚好演示 2 页
+        var lj_state = { cate: '全部', keyword: '', page: 1, totalPage: 1 };
+        var lj_debounce = null;
+
+        var lj_grid = document.getElementById('lj_grid');
+        var lj_loading = document.getElementById('lj_loading');
+        var lj_empty = document.getElementById('lj_empty');
+        var lj_pager = document.getElementById('lj_pager');
+        var lj_pageinfo = document.getElementById('lj_pageinfo');
+        var lj_count = document.getElementById('lj_count');
+
+        /* ========== 渲染一页数据 ========== */
+        function lj_render(lj_data) {
+            lj_state.totalPage = lj_data.totalPage || 1;
+            lj_state.page = lj_data.page || 1;
+
+            lj_loading.style.display = 'none';
+
+            if (!lj_data.list || !lj_data.list.length) {
+                lj_grid.innerHTML = '';
+                lj_empty.style.display = 'block';
+                lj_pager.style.display = 'none';
+                lj_count.innerHTML = '共 <b>0</b> 条结果';
+                return;
+            }
+
+            lj_empty.style.display = 'none';
+            lj_grid.innerHTML = lj_data.list.map(lj_lib.card_html).join('');
+            lj_count.innerHTML = '共 <b>' + lj_data.total + '</b> 条结果'
+                + (lj_state.cate !== '全部' ? '，分类：' + lj_lib.esc(lj_state.cate) : '')
+                + (lj_state.keyword ? '，关键词：' + lj_lib.esc(lj_state.keyword) : '');
+
+            lj_pager.style.display = 'flex';
+            lj_pageinfo.textContent = '第 ' + lj_state.page + ' / ' + lj_state.totalPage + ' 页';
+            document.getElementById('lj_prev').disabled = lj_state.page <= 1;
+            document.getElementById('lj_next').disabled = lj_state.page >= lj_state.totalPage;
+
+            console.log('列表渲染完成：' + lj_data.list.length + ' 条，第 ' + lj_state.page + ' 页');
+        }
+
+        /* ========== 发起请求 ========== */
+        function lj_load() {
+            lj_loading.style.display = 'block';
+            lj_empty.style.display = 'none';
+            lj_pager.style.display = 'none';
+
+            lj_lib.fetch_notes({
+                category: lj_state.cate,
+                keyword: lj_state.keyword,
+                page: lj_state.page,
+                pageSize: LJ_PAGE_SIZE
+            })
+                .then(lj_render)
+                .catch(function (lj_err) {
+                    console.error('列表请求失败：', lj_err);
+                    lj_loading.style.display = 'block';
+                    lj_loading.textContent = '接口请求失败，请确认后端已启动（node server.js）';
+                    lj_count.textContent = '';
+                });
+        }
+
+        /* ========== 分类 chips 切换 ========== */
+        document.getElementById('lj_chips').addEventListener('click', function (lj_e) {
+            var lj_target = lj_e.target;
+            if (!lj_target.classList.contains('lj_pg_chip')) return;
+
+            var lj_chips = document.querySelectorAll('.lj_pg_chip');
+            for (var i = 0; i < lj_chips.length; i++) {
+                lj_chips[i].classList.remove('active');
+            }
+            lj_target.classList.add('active');
+
+            lj_state.cate = lj_target.getAttribute('data-cate');
+            lj_state.page = 1;
+            console.log('切换分类：' + lj_state.cate);
+            lj_load();
+        });
+
+        /* ========== 关键词搜索（防抖 400ms） ========== */
+        var lj_keyword = document.getElementById('lj_keyword');
+        var lj_clear = document.getElementById('lj_clear');
+
+        lj_keyword.addEventListener('input', function () {
+            var lj_val = this.value.trim();
+            lj_clear.style.display = lj_val ? 'block' : 'none';
+
+            clearTimeout(lj_debounce);
+            lj_debounce = setTimeout(function () {
+                lj_state.keyword = lj_val;
+                lj_state.page = 1;
+                console.log('关键词搜索：' + (lj_val || '（空）'));
+                lj_load();
+            }, 400);
+        });
+
+        lj_clear.addEventListener('click', function () {
+            lj_keyword.value = '';
+            this.style.display = 'none';
+            lj_state.keyword = '';
+            lj_state.page = 1;
+            lj_load();
+        });
+
+        /* ========== 翻页 ========== */
+        document.getElementById('lj_prev').addEventListener('click', function () {
+            if (lj_state.page <= 1) return;
+            lj_state.page--;
+            lj_load();
+        });
+
+        document.getElementById('lj_next').addEventListener('click', function () {
+            if (lj_state.page >= lj_state.totalPage) return;
+            lj_state.page++;
+            lj_load();
+        });
+
+        /* ========== 初始化：读取 URL 上的 category 参数 ========== */
+        (function lj_init() {
+            var lj_cate = new URLSearchParams(location.search).get('category');
+            if (lj_cate) {
+                var lj_chips = document.querySelectorAll('.lj_pg_chip');
+                for (var i = 0; i < lj_chips.length; i++) {
+                    lj_chips[i].classList.remove('active');
+                    if (lj_chips[i].getAttribute('data-cate') === lj_cate) {
+                        lj_chips[i].classList.add('active');
+                        lj_state.cate = lj_cate;
+                    }
+                }
+            }
+            lj_lib.footer(document.getElementById('lj_footer'));
+            console.log('列表页初始化，分类：' + lj_state.cate);
+            lj_load();
+        })();
+    })();
+    </script>
+</body>
+</html>

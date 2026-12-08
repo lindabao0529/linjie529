@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 后台登录页 admin/login.html 时间：2026-12-08-->
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台登录｜仿小红书</title>
+    <link rel="stylesheet" href="admin.css?v=2026120804">
+</head>
+
+<body>
+    <div class="lj_admin_login_wrap">
+        <form class="lj_admin_login_box" id="lj_login_form" autocomplete="off">
+            <div class="lj_admin_login_logo">仿小红书 <span>后台管理</span></div>
+            <div class="lj_admin_login_sub">笔记 / 用户 / 评论 三个实体的数据维护</div>
+
+            <div class="lj_admin_field">
+                <label for="lj_phone">管理员账号</label>
+                <input type="text" id="lj_phone" placeholder="请输入手机号" maxlength="11">
+            </div>
+
+            <div class="lj_admin_field">
+                <label for="lj_password">密码</label>
+                <input type="password" id="lj_password" placeholder="请输入密码" maxlength="20">
+            </div>
+
+            <button type="submit" class="lj_admin_btn lj_admin_btn--primary lj_admin_btn--block"
+                id="lj_login_btn">登录后台</button>
+
+            <p class="lj_admin_hint">
+                演示账号：13800000000 / zzx1234<br>
+                只有 role = 1 的账号才能进入后台，普通用户会被拒绝。
+            </p>
+
+            <!--返回前台：从后台退回移动端首页-->
+            <p class="lj_admin_hint" style="margin-top:14px;">
+                <a href="../index.html" style="color:#ff2442;text-decoration:none;">← 返回前台首页</a>
+            </p>
+        </form>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>
+        const ljLib = window.lj_admin_lib;
+
+        //已经登录过就直接进仪表盘
+        if (ljLib.token()) {
+            location.replace('index.html');
+        }
+
+        const ljForm = document.getElementById('lj_login_form');
+        const ljBtn = document.getElementById('lj_login_btn');
+
+        ljForm.onsubmit = async function (ljEvent) {
+            ljEvent.preventDefault();
+
+            const ljPhone = document.getElementById('lj_phone').value.trim();
+            const ljPwd = document.getElementById('lj_password').value;
+
+            if (!ljPhone || !ljPwd) {
+                ljLib.toast('请填写账号和密码', 'err');
+                return;
+            }
+
+            ljBtn.disabled = true;
+            ljBtn.textContent = '登录中…';
+
+            try {
+                const ljRes = await fetch(ljLib.api + '/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lj_phone: ljPhone, lj_password: ljPwd })
+                }).then(r => r.json());
+
+                if (ljRes.code === 0) {
+                    ljLib.set_token(ljRes.data.token, ljRes.data.admin);
+                    ljLib.toast('登录成功', 'ok');
+                    setTimeout(() => location.replace('index.html'), 400);
+                } else {
+                    ljLib.toast(ljRes.msg || '登录失败', 'err');
+                    ljBtn.disabled = false;
+                    ljBtn.textContent = '登录后台';
+                }
+            } catch (ljErr) {
+                ljLib.toast('网络异常，请确认后端已启动', 'err');
+                ljBtn.disabled = false;
+                ljBtn.textContent = '登录后台';
+            }
+        };
+    </script>
+</body>
+
+</html>

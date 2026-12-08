@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 用户管理 admin/user.html 时间：2026-12-08-->
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理｜仿小红书后台</title>
+    <link rel="stylesheet" href="admin.css?v=2026120804">
+</head>
+
+<body>
+    <div class="lj_admin_layout">
+        <aside class="lj_admin_side"></aside>
+
+        <main class="lj_admin_body">
+            <div class="lj_admin_topbar">
+                <h1 class="lj_admin_title">用户管理 <small>实体：lj_user</small></h1>
+                <div class="lj_admin_who" id="lj_who"></div>
+            </div>
+
+            <div class="lj_admin_panel">
+                <div class="lj_admin_search">
+                    <input type="text" id="lj_kw" placeholder="搜索昵称 / 手机号">
+                    <select id="lj_role">
+                        <option value="">全部角色</option>
+                        <option value="0">普通用户</option>
+                        <option value="1">管理员</option>
+                    </select>
+                    <button class="lj_admin_btn lj_admin_btn--primary" id="lj_search_btn">搜索</button>
+                    <button class="lj_admin_btn" id="lj_reset_btn">重置</button>
+                    <span class="spacer"></span>
+                    <button class="lj_admin_btn lj_admin_btn--primary" id="lj_add_btn">+ 新增用户</button>
+                </div>
+
+                <table class="lj_admin_table lj_admin_table--user">
+                    <thead>
+                        <tr>
+                            <th style="width:56px">ID</th>
+                            <th style="width:62px">头像</th>
+                            <th>昵称</th>
+                            <th style="width:150px">手机号</th>
+                            <th style="width:100px">角色</th>
+                            <th style="width:130px" class="col-actions">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lj_tbody"></tbody>
+                </table>
+
+                <div class="lj_admin_empty" id="lj_empty" style="display:none">没有符合条件的用户</div>
+                <div class="lj_admin_pager" id="lj_pager"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>
+        const ljLib = window.lj_admin_lib;
+        if (!ljLib.require_login()) throw new Error('未登录');
+
+        ljLib.side('user');
+        document.getElementById('lj_who').textContent = '管理员：' + (ljLib.admin().nickname || '管理员');
+
+        let ljPage = 1;
+        let ljRows = [];
+
+        function ljImg(ljSrc) {
+            if (!ljSrc) return '../img/avatar1.jpg';
+            if (/^https?:|^\//.test(ljSrc)) return ljSrc;
+            return '../' + ljSrc.replace(/^\.\//, '');
+        }
+
+        function ljRender() {
+            const ljTbody = document.getElementById('lj_tbody');
+            const ljEmpty = document.getElementById('lj_empty');
+
+            if (!ljRows.length) {
+                ljTbody.innerHTML = '';
+                ljEmpty.style.display = 'block';
+                return;
+            }
+            ljEmpty.style.display = 'none';
+
+            ljTbody.innerHTML = ljRows.map(function (ljItem) {
+                const ljIsAdmin = Number(ljItem.role) === 1;
+                return '<tr>' +
+                    '<td>' + ljItem.id + '</td>' +
+                    '<td><img class="lj_admin_thumb" style="border-radius:50%" src="' + ljLib.esc(ljImg(ljItem.avatar)) + '" alt="头像"></td>' +
+                    '<td>' + ljLib.esc(ljItem.nickname) + '</td>' +
+                    '<td>' + (ljItem.phone ? ljLib.esc(ljItem.phone) : '<span style="color:#666">未绑定</span>') + '</td>' +
+                    '<td><span class="lj_admin_tag' + (ljIsAdmin ? ' lj_admin_tag--admin' : '') + '">' +
+                    (ljIsAdmin ? '管理员' : '普通用户') + '</span></td>' +
+                    '<td class="col-actions">' +
+                    '<button class="lj_admin_btn lj_admin_btn--sm" data-edit="' + ljItem.id + '">编辑</button>' +
+                    '<button class="lj_admin_btn lj_admin_btn--sm lj_admin_btn--danger" data-del="' + ljItem.id + '">删除</button>' +
+                    '</td></tr>';
+            }).join('');
+
+            ljTbody.querySelectorAll('button[data-edit]').forEach(function (ljBtn) {
+                ljBtn.onclick = function () { ljOpenEdit(parseInt(ljBtn.getAttribute('data-edit'), 10)); };
+            });
+            ljTbody.querySelectorAll('button[data-del]').forEach(function (ljBtn) {
+                ljBtn.onclick = function () { ljDelete(parseInt(ljBtn.getAttribute('data-del'), 10)); };
+            });
+        }
+
+        async function ljLoad() {
+            const ljKw = document.getElementById('lj_kw').value.trim();
+            const ljRole = document.getElementById('lj_role').value;
+
+            const ljQs = ['page=' + ljPage, 'pageSize=10'];
+            if (ljKw) ljQs.push('keyword=' + encodeURIComponent(ljKw));
+            if (ljRole !== '') ljQs.push('role=' + ljRole);
+
+            try {
+                const ljRes = await ljLib.fetch('/users?' + ljQs.join('&'));
+                if (ljRes.code !== 0) {
+                    ljLib.toast(ljRes.msg || '加载失败', 'err');
+                    return;
+                }
+                ljRows = ljRes.data.list;
+                ljRender();
+                ljLib.pager(document.getElementById('lj_pager'), ljRes.data, function (ljGo) {
+                    ljPage = ljGo;
+                    ljLoad();
+                });
+            } catch (ljErr) {
+                console.error(ljErr);
+            }
+        }
+
+        function ljOpenEdit(ljId) {
+            const ljItem = ljId ? ljRows.find(r => r.id === ljId) : null;
+
+            const ljHtml =
+                '<div class="lj_admin_field"><label>昵称</label>' +
+                '<input id="lj_f_nick" maxlength="20" value="' + ljLib.esc(ljItem ? ljItem.nickname : '') + '"></div>' +
+                '<div class="lj_admin_field"><label>手机号</label>' +
+                '<input id="lj_f_phone" maxlength="11" placeholder="11 位手机号，可留空" value="' +
+                ljLib.esc(ljItem && ljItem.phone ? ljItem.phone : '') + '"></div>' +
+                '<div class="lj_admin_field"><label>头像路径</label>' +
+                '<input id="lj_f_avatar" value="' + ljLib.esc(ljItem ? ljItem.avatar : './img/avatar1.jpg') + '"></div>' +
+                '<div class="lj_admin_field"><label>角色</label><select id="lj_f_role">' +
+                '<option value="0"' + (ljItem && Number(ljItem.role) === 0 ? ' selected' : '') + '>普通用户</option>' +
+                '<option value="1"' + (ljItem && Number(ljItem.role) === 1 ? ' selected' : '') + '>管理员</option>' +
+                '</select></div>' +
+                (ljId ? '' : '<div class="lj_admin_field"><label>登录密码（可留空）</label>' +
+                    '<input id="lj_f_pwd" maxlength="20" placeholder="8-20 位，含字母和数字"></div>');
+
+            ljLib.modal(ljId ? '编辑用户 #' + ljId : '新增用户', ljHtml, async function (ljMask) {
+                const ljNick = ljMask.querySelector('#lj_f_nick').value.trim();
+                if (!ljNick) {
+                    ljLib.toast('昵称不能为空', 'err');
+                    return false;
+                }
+
+                let ljRes;
+                if (ljId) {
+                    ljRes = await ljLib.fetch('/users/' + ljId, {
+                        method: 'PUT',
+                        body: {
+                            nickname: ljNick,
+                            phone: ljMask.querySelector('#lj_f_phone').value.trim() || null,
+                            avatar: ljMask.querySelector('#lj_f_avatar').value.trim(),
+                            role: parseInt(ljMask.querySelector('#lj_f_role').value, 10)
+                        }
+                    });
+                } else {
+                    ljRes = await ljLib.fetch('/users', {
+                        method: 'POST',
+                        body: {
+                            lj_nickname: ljNick,
+                            lj_phone: ljMask.querySelector('#lj_f_phone').value.trim(),
+                            lj_avatar: ljMask.querySelector('#lj_f_avatar').value.trim(),
+                            lj_role: parseInt(ljMask.querySelector('#lj_f_role').value, 10),
+                            lj_password: ljMask.querySelector('#lj_f_pwd').value
+                        }
+                    });
+                }
+
+                if (ljRes.code === 0) {
+                    ljLib.toast(ljRes.msg || '操作成功', 'ok');
+                    ljLoad();
+                } else {
+                    ljLib.toast(ljRes.msg || '操作失败', 'err');
+                    return false;
+                }
+            });
+        }
+
+        async function ljDelete(ljId) {
+            if (!confirm('确定删除用户 #' + ljId + ' 吗？该用户的评论会一起删除。')) return;
+
+            const ljRes = await ljLib.fetch('/users/' + ljId, { method: 'DELETE' });
+            if (ljRes.code === 0) {
+                ljLib.toast('删除成功', 'ok');
+                if (ljRows.length === 1 && ljPage > 1) ljPage--;
+                ljLoad();
+            } else {
+                ljLib.toast(ljRes.msg || '删除失败', 'err');
+            }
+        }
+
+        document.getElementById('lj_search_btn').onclick = function () { ljPage = 1; ljLoad(); };
+        document.getElementById('lj_reset_btn').onclick = function () {
+            document.getElementById('lj_kw').value = '';
+            document.getElementById('lj_role').value = '';
+            ljPage = 1;
+            ljLoad();
+        };
+        document.getElementById('lj_add_btn').onclick = function () { ljOpenEdit(null); };
+        document.getElementById('lj_kw').onkeydown = function (ljE) {
+            if (ljE.key === 'Enter') { ljPage = 1; ljLoad(); }
+        };
+
+        ljLoad();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!--学号：24001010529 姓名：林洁 设置页 时间：2026-12-07-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置｜仿小红书</title>
+    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_settings.css">
+    <!--本地 SVG 图标样式（图标符号由 body 末尾的 lj_icons.js 注入）-->
+    <link rel="stylesheet" href="lj_icons.css">
+</head>
+<body>
+    <!--页头：左 < 返回 + 居中标题-->
+    <header class="lj_set_header">
+        <span class="lj_set_back" onclick="history.back()">&lt;</span>
+        <span class="lj_set_title">设置</span>
+    </header>
+
+    <main class="lj_set_wrap">
+        <!--第一组：账号与安全 / 通用 / 通知 / 隐私--> 
+        <div class="lj_set_group">
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-user"></use></svg></span><span class="lj_set_text">账号与安全</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-sliders"></use></svg></span><span class="lj_set_text">通用设置</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-bell"></use></svg></span><span class="lj_set_text">通知设置</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-lock"></use></svg></span><span class="lj_set_text">隐私设置</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+        </div>
+
+        <!--第二组：存储 / 偏好 / 地址 / 小组件 / 未成年人模式-->
+        <div class="lj_set_group">
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-trash"></use></svg></span><span class="lj_set_text">存储空间</span><span class="lj_set_value">2.50 GB</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-doc"></use></svg></span><span class="lj_set_text">内容偏好调节</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-pin"></use></svg></span><span class="lj_set_text">收货地址</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-grid"></use></svg></span><span class="lj_set_text">添加小组件</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-umbrella"></use></svg></span><span class="lj_set_text">未成年人模式</span><span class="lj_set_value">未开启</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+        </div>
+
+        <!--第三组：新功能体验 / 帮助与客服 / 关于小红书-->
+        <div class="lj_set_group">
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-flask"></use></svg></span><span class="lj_set_text">新功能体验</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-headset"></use></svg></span><span class="lj_set_text">帮助与客服</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <div class="lj_set_row" data-href="about.html"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-info"></use></svg></span><span class="lj_set_text">关于小红书</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+            <!--后台管理入口：跳后台登录页，真正进去还要校验管理员身份（role=1）-->
+            <div class="lj_set_row" data-href="admin/login.html"><span class="lj_set_icon"><svg class="lj_svg_icon lj_svg_icon--row"><use href="#lj-grid"></use></svg></span><span class="lj_set_text">后台管理</span><span class="lj_set_value">PC 端</span><svg class="lj_svg_icon lj_svg_icon--arrow"><use href="#lj-chevron"></use></svg></div>
+        </div>
+
+        <!--第四组：切换账号 / 退出登录-->
+        <div class="lj_set_group">
+            <div class="lj_set_action" id="lj_set_switch">切换账号</div>
+            <div class="lj_set_action lj_set_logout" id="lj_set_logout">退出登录</div>
+        </div>
+
+        <!--最底部协议链接-->
+        <div class="lj_set_links">
+            <p><b>《个人信息收集清单》</b><b>《第三方信息共享清单》</b></p>
+            <p><b>《小红书用户协议》</b><b>《小红书隐私政策》</b></p>
+        </div>
+    </main>
+
+    <div class="lj_toast" id="lj_toast"></div>
+
+    <!--本地 SVG 图标雪碧图（必须在页面元素之后引入）-->
+    <script src="lj_icons.js"></script>
+
+    <script>
+        // ===== toast 轻提示 =====
+        function lj_toast(lj_msg) {
+            const lj_t = document.getElementById('lj_toast');
+            lj_t.textContent = lj_msg;
+            lj_t.style.display = 'block';
+            clearTimeout(lj_t.lj_timer);
+            lj_t.lj_timer = setTimeout(function () { lj_t.style.display = 'none'; }, 1800);
+        }
+
+        // 普通行：演示项目点击给轻提示；带 data-href 的行按真实地址跳转
+        document.querySelectorAll('.lj_set_row').forEach(function (lj_row) {
+            lj_row.onclick = function () {
+                var lj_href = lj_row.getAttribute('data-href');
+                if (lj_href) {
+                    location.href = lj_href;
+                    return;
+                }
+                lj_toast('「' + this.querySelector('.lj_set_text').textContent + '」为演示项');
+            };
+        });
+
+        // 切换账号：跳登录引导页
+        document.getElementById('lj_set_switch').onclick = function () {
+            location.href = 'login.html';
+        };
+
+        // 退出登录：清空 localStorage 里的 token 并跳登录引导页
+        document.getElementById('lj_set_logout').onclick = function () {
+            localStorage.removeItem('lj_token');
+            console.log('退出登录：已清除 lj_token');
+            lj_toast('已退出登录');
+            setTimeout(function () { location.href = 'login.html'; }, 800);
+        };
+    </script>
+</body>
+</html>
