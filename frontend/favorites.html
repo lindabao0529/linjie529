@@ -7,59 +7,159 @@
     <title>我的收藏｜仿小红书</title>
     <!--本地字体图标-->
     <link rel="stylesheet" href="./font/iconfont.css">
-    <!--公共样式 + 收藏页专属样式-->
+    <!--公共样式 + 个人中心头部样式 + 收藏页专属样式-->
     <link rel="stylesheet" href="lj_common.css">
+    <link rel="stylesheet" href="lj_mine.css">
     <link rel="stylesheet" href="lj_favorites.css">
+    <link rel="stylesheet" href="lj_icons.css">
+    <link rel="stylesheet" href="lj_drawer.css">
+    <link rel="stylesheet" href="lj_pages.css">
+
+    <style>
+        /*底部导航图标：与 mine.html 保持同一套字号与选中色*/
+        .iconfont {
+            font-family: "iconfont" !important;
+            font-size: 24px;
+            color: #777;
+            font-style: normal;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lj_tab_item.active .iconfont {
+            color: #ff2442;
+        }
+    </style>
 </head>
 <body>
-    <!--页头：左 < 返回 + 居中标题 + 右侧清空-->
-    <header class="lj_fav_header">
-        <span class="lj_fav_back" onclick="history.length > 1 ? history.back() : location.href='mine.html'">&lt;</span>
-        <span class="lj_fav_title">我的收藏</span>
-        <span class="lj_fav_clear" id="lj_fav_clear">清空</span>
-    </header>
-
-    <!--统计条：显示本地收藏数量与提示-->
-    <div class="lj_fav_stat" id="lj_fav_stat">
-        <span id="lj_fav_count">共 0 篇收藏</span>
-        <span class="lj_fav_tip">数据来自本地存储 + 笔记接口</span>
+    <!--头部：与个人中心 mine.html 完全一致，只是下方 tab 停在“收藏”-->
+    <div class="lj_mine_header">
+        <div class="lj_header_bg"></div>
+        <div class="lj_mine_topnav">
+            <span class="lj_menu">☰</span>
+            <div class="lj_top_right">
+                <span class="lj_set_icon_nav" onclick="location.href='settings.html'" title="设置"><svg class="lj_svg_icon lj_svg_icon--row" style="color:#fff;"><use href="#lj-sliders"></use></svg></span>
+                <button class="lj_setbg_btn">设置背景</button>
+                <span class="lj_share">⤢</span>
+            </div>
+        </div>
+        <div class="lj_mine_avatar">
+            <img src="./img/avatar_mine.jpg" alt="个人头像">
+            <span class="lj_plus_icon">+</span>
+        </div>
+        <div class="lj_mine_info">
+            <h2 class="lj_mine_name">林大宝😈</h2>
+            <p class="lj_mine_id">小红书号：1151746144 <span>品</span></p>
+            <p class="lj_mine_desc">点击这里，填写简介</p>
+        </div>
+        <div class="lj_mine_gender">♀</div>
+        <div class="lj_mine_data">
+            <div class="data-item">
+                <p class="num">1</p>
+                <p class="txt">关注</p>
+            </div>
+            <div class="data-item">
+                <p class="num">2</p>
+                <p class="txt">粉丝</p>
+            </div>
+            <div class="data-item">
+                <p class="num" id="lj_fav_total">0</p>
+                <p class="txt">获赞与收藏</p>
+            </div>
+            <div class="lj_mine_btn_group">
+                <button class="lj_edit_btn">编辑资料</button>
+                <button class="lj_setting_btn" onclick="location.href='settings.html'" title="设置">⚙</button>
+            </div>
+        </div>
+        <div class="lj_mine_func">
+            <div class="func-card">
+                <span class="func-icon">⚡</span>
+                <div>
+                    <p>创作灵感</p>
+                    <p class="func-sub">学创作找灵感</p>
+                </div>
+            </div>
+            <div class="func-card">
+                <span class="func-icon">🕒</span>
+                <div>
+                    <p>浏览记录</p>
+                    <p class="func-sub">看过的笔记</p>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!--收藏列表：双列瀑布流-->
-    <main class="lj_fav_wrap">
+    <!--一级 tab：当前停在“收藏”，点“笔记”回个人中心-->
+    <div class="lj_mine_tab">
+        <span class="tab-item" data-href="mine.html">笔记</span>
+        <span class="tab-item active">收藏</span>
+        <span class="tab-item">🔒 赞过</span>
+        <span class="tab-search">🔍</span>
+    </div>
+
+    <!--二级统计：笔记数量来自本地收藏记录-->
+    <div class="lj_mine_count">
+        <span>笔记 <b id="lj_fav_num">0</b></span>
+        <span>专辑 0</span>
+        <span class="lj_fav_clear" id="lj_fav_clear">清空</span>
+    </div>
+
+    <!--收藏内容区：有收藏时显示双列瀑布流，没有时显示空状态-->
+    <main class="lj_fav_main">
         <div class="lj_fav_grid" id="lj_fav_grid"></div>
 
-        <!--加载中-->
         <div class="lj_fav_state" id="lj_fav_loading">
             <span class="lj_fav_spinner"></span>
             <p>正在加载收藏…</p>
         </div>
 
-        <!--空状态-->
-        <div class="lj_fav_state" id="lj_fav_empty" style="display:none;">
-            <div class="lj_fav_empty_icon">📁</div>
-            <p class="lj_fav_empty_title">还没有收藏任何笔记</p>
-            <p class="lj_fav_empty_sub">在详情页点击右下角的 ☆ 就能收藏到这里</p>
-            <button class="lj_fav_empty_btn" onclick="location.href='index.html'">去首页逛逛</button>
+        <div class="lj_fav_state" id="lj_fav_empty">
+            <svg class="lj_fav_empty_svg" width="112" height="112" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="18" y="24" width="60" height="60" rx="8" stroke="#4b4b4b" stroke-width="4"/>
+                <path d="M26 68l13-14 11 12 9-10 11 12" stroke="#4b4b4b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="38" cy="42" r="4" stroke="#4b4b4b" stroke-width="4"/>
+                <path d="M78 30l3.5-7 3.5 7 7 3.5-7 3.5-3.5 7-3.5-7-7-3.5z" fill="#4b4b4b"/>
+                <path d="M24 92h34" stroke="#4b4b4b" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 9"/>
+            </svg>
+            <p>你还没有收藏任何笔记哦</p>
         </div>
 
-        <!--加载失败-->
-        <div class="lj_fav_state" id="lj_fav_error" style="display:none;">
-            <div class="lj_fav_empty_icon">⚠️</div>
-            <p class="lj_fav_empty_title">收藏加载失败</p>
-            <p class="lj_fav_empty_sub" id="lj_fav_error_msg">请检查后端服务是否已启动</p>
-            <button class="lj_fav_empty_btn" id="lj_fav_retry">重新加载</button>
+        <div class="lj_fav_state" id="lj_fav_error">
+            <p>收藏加载失败</p>
+            <p class="lj_fav_err_msg" id="lj_fav_error_msg">请检查后端服务是否已启动</p>
+            <button class="lj_fav_retry" id="lj_fav_retry">重新加载</button>
         </div>
     </main>
 
-    <!--页脚：项目信息-->
-    <footer class="lj_fav_footer">
-        <p>仿小红书 · 高级网页设计I 三级项目</p>
-        <p>收藏记录保存在浏览器本地存储中</p>
-    </footer>
+    <!--统一页脚：项目与版权信息，由 lj_pages.js 渲染-->
+    <footer class="lj_pg_footer" id="lj_footer"></footer>
 
-    <!--底部轻提示-->
+    <!--底部导航：与 mine.html 一致，“我”高亮-->
+    <nav class="lj_tabbar">
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shouye"></i>
+            <span>首页</span>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-shiji"></i>
+            <span>市集</span>
+        </div>
+        <div class="lj_tab_item" onclick="location.href='publish.html'">
+            <i class="iconfont icon-jiahao"></i>
+        </div>
+        <div class="lj_tab_item">
+            <i class="iconfont icon-xiaoxi-01"></i>
+            <span>消息</span>
+        </div>
+        <div class="lj_tab_item active">
+            <i class="iconfont icon-wo"></i>
+            <span>我</span>
+        </div>
+    </nav>
+
     <div class="lj_toast" id="lj_toast"></div>
+
+    <script src="lj_icons.js"></script>
+    <script src="lj_drawer.js"></script>
+    <script src="lj_pages.js"></script>
 
 <script>
 /* ============================================================
@@ -117,13 +217,12 @@ function lj_toast(lj_msg) {
     lj_toast_timer = setTimeout(function () { lj_t.classList.remove('show'); }, 1800);
 }
 
-/* ===== 三种状态切换 ===== */
+/* ===== 状态切换：list / loading / empty / error ===== */
 function lj_show_state(lj_which) {
     document.getElementById('lj_fav_loading').style.display = lj_which === 'loading' ? 'flex' : 'none';
     document.getElementById('lj_fav_empty').style.display = lj_which === 'empty' ? 'flex' : 'none';
     document.getElementById('lj_fav_error').style.display = lj_which === 'error' ? 'flex' : 'none';
     document.getElementById('lj_fav_grid').style.display = lj_which === 'list' ? 'block' : 'none';
-    document.getElementById('lj_fav_stat').style.display = lj_which === 'error' ? 'none' : 'flex';
 }
 
 /* ===== 渲染网格 ===== */
@@ -139,11 +238,12 @@ function lj_render() {
     });
     lj_state.notes = lj_list;
 
-    document.getElementById('lj_fav_count').textContent = '共 ' + lj_list.length + ' 篇收藏';
+    document.getElementById('lj_fav_num').textContent = lj_list.length;
+    document.getElementById('lj_fav_total').textContent = lj_list.length;
 
     if (lj_list.length === 0) {
-        lj_show_state('empty');
         document.getElementById('lj_fav_grid').innerHTML = '';
+        lj_show_state('empty');
         return;
     }
 
@@ -191,7 +291,8 @@ function lj_load() {
     lj_state.ids = lj_read_ids();
 
     if (lj_state.ids.length === 0) {
-        document.getElementById('lj_fav_count').textContent = '共 0 篇收藏';
+        document.getElementById('lj_fav_num').textContent = 0;
+        document.getElementById('lj_fav_total').textContent = 0;
         lj_show_state('empty');
         return;
     }
@@ -214,7 +315,7 @@ function lj_load() {
         });
 }
 
-/* ===== 初始化 ===== */
+/* ===== 交互绑定 ===== */
 document.getElementById('lj_fav_retry').onclick = function () { lj_load(); };
 
 document.getElementById('lj_fav_clear').onclick = function () {
@@ -228,6 +329,33 @@ document.getElementById('lj_fav_clear').onclick = function () {
     lj_render();
     lj_toast('已清空收藏');
 };
+
+// 一级 tab：带 data-href 的跳转，其余只切样式
+document.querySelectorAll('.lj_mine_tab .tab-item').forEach(function (lj_item) {
+    lj_item.onclick = function () {
+        var lj_href = this.getAttribute('data-href');
+        if (lj_href) { location.href = lj_href; return; }
+        lj_toast('该板块暂未实现');
+    };
+});
+
+// 底部导航，与 index / mine 统一
+document.querySelectorAll('.lj_tabbar .lj_tab_item').forEach(function (lj_item, lj_idx) {
+    lj_item.onclick = function () {
+        if (lj_idx === 0) location.href = 'index.html';
+        if (lj_idx === 1) location.href = 'shiji.html';
+        if (lj_idx === 2) location.href = 'publish.html';
+        if (lj_idx === 3) location.href = 'message.html';
+        if (lj_idx === 4) location.href = 'mine.html';
+    };
+});
+
+// 页脚渲染，复用公共脚本
+(function () {
+    if (window.lj_lib && window.lj_lib.footer) {
+        window.lj_lib.footer(document.getElementById('lj_footer'));
+    }
+})();
 
 lj_load();
 </script>

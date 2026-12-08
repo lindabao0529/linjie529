@@ -119,42 +119,57 @@
     margin:8px 0;
 }
 
-/*关注粉丝获赞行*/
+/*关注粉丝获赞行：窄屏下不换行、文字不竖排*/
 .lj_mine_data{
     display:flex;
     align-items:center;
-    gap:24px;
+    flex-wrap:nowrap;
+    gap:16px;
     color:#fff;
     margin:16px 0;
 }
+.data-item{
+    white-space:nowrap;
+    text-align:center;
+}
 .data-item .num{
-    font-size:24px;
+    font-size:22px;
     margin:0;
+    line-height:1.2;
 }
 .data-item .txt{
     opacity:0.8;
     margin:0;
+    font-size:12px;
+    white-space:nowrap;
 }
 .lj_mine_btn_group{
     display:flex;
-    gap:12px;
-    margin-left:16px;
+    align-items:center;
+    gap:8px;
+    margin-left:auto;
+    flex:none;
 }
 .lj_edit_btn{
     background:rgba(255,255,255,0.2);
     color:#fff;
     border:1px solid rgba(255,255,255,0.35);
     border-radius:20px;
-    padding:6px 20px;
+    padding:6px 16px;
+    font-size:13px;
+    white-space:nowrap;
+    flex:none;
 }
 .lj_setting_btn{
-    width:36px;
-    height:36px;
+    width:32px;
+    height:32px;
     border-radius:50%;
     background:rgba(255,255,255,0.2);
     color:#fff;
     border:none;
     cursor:pointer;
+    flex:none;
+    line-height:1;
 }
 
 /*功能卡片 创作灵感+浏览记录*/
