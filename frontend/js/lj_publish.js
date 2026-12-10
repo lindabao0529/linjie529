@@ -15,6 +15,20 @@ lj_publish.js 发布笔记页脚本：图片上传预览、AI 帮写笔记、OCR
     var lj_tags = [];            // 当前标签数组
     var lj_generating = false;   // 防重复点击
 
+    // 令牌请求头：生成与发布接口需要登录，后端 lj_auth 校验 Authorization
+    function lj_auth_header() {
+        var lj_t = '';
+        try { lj_t = localStorage.getItem('lj_token') || ''; } catch (lj_err) { lj_t = ''; }
+        return lj_t ? { Authorization: 'Bearer ' + lj_t } : {};
+    }
+
+    // 401 统一处理：提示后用手机号登录，登录成功回跳本页
+    function lj_handle_401() {
+        lj_status('登录状态无效或已过期，请用手机号重新登录后再发布', true);
+        lj_toast('请先登录');
+        setTimeout(function () { location.href = 'login-phone.html?redirect=publish.html'; }, 1200);
+    }
+
     // ===== DOM =====
     var $ = function (id) { return document.getElementById(id); };
     var elUpload = $('lj_pub_upload');
@@ -174,8 +188,11 @@ lj_publish.js 发布笔记页脚本：图片上传预览、AI 帮写笔记、OCR
         fd.append('lj_image', lj_file);
 
         console.log('发起请求：POST /api/lj_note_generate（图片 ' + lj_file.name + '）');
-        fetch(LJ_API + '/api/lj_note_generate', { method: 'POST', body: fd })
-            .then(function (r) { return r.json(); })
+        fetch(LJ_API + '/api/lj_note_generate', { method: 'POST', body: fd, headers: lj_auth_header() })
+            .then(function (r) {
+                if (r.status === 401) return Promise.reject(new Error('401'));
+                return r.json();
+            })
             .then(function (res) {
                 console.log('AI 生成接口返回：', res);
 
@@ -208,6 +225,7 @@ lj_publish.js 发布笔记页脚本：图片上传预览、AI 帮写笔记、OCR
                 lj_toast(d.degraded ? '已返回兜底内容，请手动修改' : '文案已生成，可直接修改');
             })
             .catch(function (err) {
+                if (err && err.message === '401') { lj_handle_401(); return; }
                 console.error('生成请求出错：', err);
                 lj_status('网络异常：' + err.message, true);
                 lj_toast('网络异常，请检查后端是否已启动');
@@ -248,8 +266,11 @@ lj_publish.js 发布笔记页脚本：图片上传预览、AI 帮写笔记、OCR
         fd.append('lj_ocr', elOcrText.value.trim());
 
         console.log('发起请求：POST /api/lj_notes（标题：' + elTitle.value.trim() + '）');
-        fetch(LJ_API + '/api/lj_notes', { method: 'POST', body: fd })
-            .then(function (r) { return r.json(); })
+        fetch(LJ_API + '/api/lj_notes', { method: 'POST', body: fd, headers: lj_auth_header() })
+            .then(function (r) {
+                if (r.status === 401) return Promise.reject(new Error('401'));
+                return r.json();
+            })
             .then(function (res) {
                 console.log('发布接口返回：', res);
                 if (res.code !== 0) {
@@ -261,6 +282,7 @@ lj_publish.js 发布笔记页脚本：图片上传预览、AI 帮写笔记、OCR
                 setTimeout(function () { location.href = 'index.html'; }, 900);
             })
             .catch(function (err) {
+                if (err && err.message === '401') { lj_handle_401(); return; }
                 console.error('发布请求出错：', err);
                 lj_toast('网络异常：' + err.message);
             })

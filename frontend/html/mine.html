@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>我的｜仿小红书</title>
     <!--切换成本地字体图标，和其他页面统一-->
-    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="../font/iconfont.css">
 
-    <link rel="stylesheet" href="lj_common.css">
-    <link rel="stylesheet" href="lj_mine.css">
-    <link rel="stylesheet" href="lj_icons.css">
-    <link rel="stylesheet" href="lj_drawer.css">
-    <link rel="stylesheet" href="lj_pages.css">
+    <link rel="stylesheet" href="../css/lj_common.css">
+    <link rel="stylesheet" href="../css/lj_mine.css">
+    <link rel="stylesheet" href="../css/lj_icons.css">
+    <link rel="stylesheet" href="../css/lj_drawer.css">
+    <link rel="stylesheet" href="../css/lj_pages.css">
 
     <style>
         .iconfont {
@@ -37,6 +37,8 @@
             cursor: pointer;
         }
     </style>
+    <!--登录态工具：本页未登录也能打开，显示未登录态，需要操作时再去登录-->
+    <script src="../js/lj_auth_ui.js"></script>
 </head>
 <body>
     <div class="lj_mine_header">
@@ -50,7 +52,7 @@
             </div>
         </div>
         <div class="lj_mine_avatar">
-            <img src="./img/avatar_mine.jpg" alt="个人头像">
+            <img src="../img/avatar_mine.jpg" alt="个人头像">
             <span class="lj_plus_icon">+</span>
         </div>
         <div class="lj_mine_info">
@@ -136,8 +138,8 @@
         </div>
     </nav>
 
-    <script src="lj_icons.js"></script>
-    <script src="lj_drawer.js"></script>
+    <script src="../js/lj_icons.js"></script>
+    <script src="../js/lj_drawer.js"></script>
 
 <script>
     function goPublish(){
@@ -174,13 +176,113 @@
 
     <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
     <footer class="lj_pg_footer" id="lj_footer"></footer>
-    <script src="lj_pages.js"></script>
+    <script src="../js/lj_pages.js"></script>
     <script>
     /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
     (function () {
         if (window.lj_lib && window.lj_lib.footer) {
             window.lj_lib.footer(document.getElementById('lj_footer'));
         }
+    })();
+    </script>
+
+    <!--登录态渲染：本页公开，未登录显示未登录态，点具体功能才去登录-->
+    <script>
+    (function () {
+        var lj_logged = window.LJ_AUTH ? LJ_AUTH.isLogin() : false;
+
+        /* ---------- 已登录：用本地缓存的昵称替换写死的演示昵称 ---------- */
+        if (lj_logged) {
+            try {
+                var lj_u = JSON.parse(localStorage.getItem('lj_user') || 'null');
+                if (lj_u && lj_u.nickname) {
+                    document.querySelector('.lj_mine_name').textContent = lj_u.nickname;
+                }
+            } catch (lj_err) {}
+            return;
+        }
+
+        /* ---------- 未登录：头部显示未登录态，功能入口点一下再去登录 ---------- */
+        // 未登录不显示个人背景图，换成统一的深色渐变
+        var lj_bg = document.querySelector('.lj_header_bg');
+        if (lj_bg) lj_bg.style.backgroundImage = 'linear-gradient(160deg,#333333,#1c1c1c)';
+
+        // 功能卡片区按视口宽度收拢，避免第二张卡片被挤出屏幕
+        var lj_func = document.querySelector('.lj_mine_func');
+        if (lj_func) lj_func.style.width = 'calc(100vw - 32px)';
+
+        // 未登录不显示"设置背景""分享"，右上只留设置图标，避免窄屏挤出去
+        document.querySelectorAll('.lj_setbg_btn, .lj_share').forEach(function (lj_el) {
+            lj_el.style.display = 'none';
+        });
+
+        var lj_avatar = document.querySelector('.lj_mine_avatar img');
+        if (lj_avatar) {
+            lj_avatar.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">'
+                + '<rect width="120" height="120" fill="#333333"/>'
+                + '<circle cx="60" cy="46" r="20" fill="#9a9a9a"/>'
+                + '<path d="M18 120c0-23 19-40 42-40s42 17 42 40z" fill="#9a9a9a"/>'
+                + '</svg>');
+        }
+        var lj_plus = document.querySelector('.lj_plus_icon');
+        if (lj_plus) lj_plus.style.display = 'none';
+
+        document.querySelector('.lj_mine_name').textContent = '未登录';
+        document.querySelector('.lj_mine_id').textContent = '登录后展示自己';
+        document.querySelector('.lj_mine_desc').textContent = '点击登录，开始记录你的生活';
+        document.querySelector('.lj_mine_gender').style.display = 'none';
+
+        document.querySelectorAll('.lj_mine_data .data-item .num').forEach(function (lj_n) {
+            lj_n.textContent = '0';
+        });
+        // 窄屏下数据行允许换行、缩小间距，避免按钮被裁切
+        var lj_data_row = document.querySelector('.lj_mine_data');
+        if (lj_data_row) {
+            lj_data_row.style.gap = '10px';
+            lj_data_row.style.flexWrap = 'wrap';
+        }
+
+        // 编辑资料 → 登录/注册
+        var lj_edit = document.querySelector('.lj_edit_btn');
+        if (lj_edit) {
+            lj_edit.textContent = '登录';
+            lj_edit.style.cssText += 'padding:7px 28px;font-size:14px;';
+            // 按钮组独占一行，避免和三项数据挤在一起被裁切
+            var lj_btn_group = document.querySelector('.lj_mine_btn_group');
+            if (lj_btn_group) {
+                lj_btn_group.style.marginLeft = '0';
+                lj_btn_group.style.marginTop = '10px';
+                lj_btn_group.style.flexBasis = '100%';
+            }
+            var lj_gear = document.querySelector('.lj_setting_btn');
+            if (lj_gear) lj_gear.style.display = 'none';
+            lj_edit.onclick = function () {
+                location.href = 'login-phone.html?redirect=mine.html';
+            };
+        }
+
+        // 下面这些入口未登录时统一提示并去登录
+        function lj_needLogin(lj_evt) {
+            if (lj_evt) { lj_evt.preventDefault(); lj_evt.stopPropagation(); }
+            if (window.LJ_AUTH) LJ_AUTH.toast('登录后才能使用');
+            setTimeout(function () {
+                location.href = 'login-phone.html?redirect=mine.html';
+            }, 700);
+        }
+
+        document.querySelectorAll('.lj_set_icon_nav, .lj_setting_btn, .lj_setbg_btn, .lj_share, .func-card').forEach(function (lj_el) {
+            lj_el.onclick = lj_needLogin;
+        });
+
+        var lj_tab_fav = document.querySelector('.lj_mine_tab .tab-item[data-href]');
+        if (lj_tab_fav) lj_tab_fav.onclick = lj_needLogin;
+
+        var lj_pub_btn = document.querySelector('.lj_publish_btn');
+        if (lj_pub_btn) lj_pub_btn.onclick = lj_needLogin;
+
+        var lj_empty_txt = document.querySelector('.empty-box p');
+        if (lj_empty_txt) lj_empty_txt.textContent = '登录后查看你的笔记';
     })();
     </script>
 </body>

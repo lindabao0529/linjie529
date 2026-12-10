@@ -59,8 +59,8 @@ function lj_multer(field) {
   };
 }
 
-// AI 生成笔记文案（图像识别 + OCR + 结构化 JSON）
-router.post('/lj_note_generate', lj_multer('memory'), lj_noteController.lj_generate);
+// AI 生成笔记文案（图像识别 + OCR + 结构化 JSON）：发布流程的一部分，需登录
+router.post('/lj_note_generate', lj_auth, lj_multer('memory'), lj_noteController.lj_generate);
 
 // 笔记列表
 router.get('/lj_notes', lj_noteController.lj_list);
@@ -71,8 +71,8 @@ router.get('/lj_search', lj_noteController.lj_search);
 // 笔记详情（注意：必须注册在 /lj_notes 之后，路径为 /lj_notes/detail）
 router.get('/lj_notes/detail', lj_noteController.lj_detail);
 
-// 发布笔记
-router.post('/lj_notes', lj_multer('disk'), lj_noteController.lj_create);
+// 发布笔记：写操作需要登录，未登录统一返回 HTTP 401
+router.post('/lj_notes', lj_auth, lj_multer('disk'), lj_noteController.lj_create);
 
 // 通知流（赞和收藏 / 新增关注 / 评论和@），数据由评论、笔记、用户三表聚合
 router.get('/lj_notices', lj_noticeController.lj_notices);

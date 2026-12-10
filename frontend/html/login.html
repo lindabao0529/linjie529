@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>登录｜仿小红书</title>
-    <link rel="stylesheet" href="./font/iconfont.css">
-    <link rel="stylesheet" href="lj_common.css">
-    <link rel="stylesheet" href="lj_login.css">
-    <link rel="stylesheet" href="lj_icons.css">
-    <link rel="stylesheet" href="lj_pages.css">
+    <link rel="stylesheet" href="../font/iconfont.css">
+    <link rel="stylesheet" href="../css/lj_common.css">
+    <link rel="stylesheet" href="../css/lj_login.css">
+    <link rel="stylesheet" href="../css/lj_icons.css">
+    <link rel="stylesheet" href="../css/lj_pages.css">
     <style>
         .iconfont{
             font-family:"iconfont" !important;
@@ -58,7 +58,7 @@
     <div class="lj_toast" id="lj_toast"></div>
 
     <!--本地 SVG 图标雪碧图-->
-    <script src="lj_icons.js"></script>
+    <script src="../js/lj_icons.js"></script>
 
     <script>
         // ===== toast 轻提示 =====
@@ -88,7 +88,9 @@
             localStorage.setItem('lj_token', 'lj_demo_token_' + Date.now());
             console.log('微信登录成功，token 已写入 localStorage');
             lj_toast('登录成功');
-            setTimeout(function () { location.href = 'index.html'; }, 900);
+            // 从受保护页面跳来的带 redirect 参数，登录后回到原页面
+            var lj_redirect = new URLSearchParams(location.search).get('redirect');
+            setTimeout(function () { location.href = lj_redirect || 'index.html'; }, 900);
         };
         document.querySelector('.lj_login_other').onclick = function () {
             lj_toast('演示项目：暂无其他登录方式');
@@ -97,7 +99,7 @@
 
     <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
     <footer class="lj_pg_footer" id="lj_footer"></footer>
-    <script src="lj_pages.js"></script>
+    <script src="../js/lj_pages.js"></script>
     <script>
     /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
     (function () {

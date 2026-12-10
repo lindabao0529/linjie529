@@ -28,8 +28,12 @@ function lj_like_num(lj_id) {
  */
 function lj_fix_img(lj_url) {
   if (typeof lj_url !== 'string') return lj_url;
-  const lj_hit = lj_url.match(/^\.?\/?data\/uploads\/(.+)$/);
-  return lj_hit ? '/uploads/' + lj_hit[1] : lj_url;
+  const lj_up = lj_url.match(/^\.?\/?data\/uploads\/(.+)$/);
+  if (lj_up) return '/uploads/' + lj_up[1];
+  // 页面已移入 frontend/html 子目录，历史数据里的 ./img/x 统一归一为绝对路径 /img/x
+  const lj_img = lj_url.match(/^\.?\/?img\/(.+)$/);
+  if (lj_img) return '/img/' + lj_img[1];
+  return lj_url;
 }
 
 /**
@@ -63,7 +67,7 @@ function lj_row_to_note(lj_row) {
     confidence: Number(lj_row.confidence) || 0,
     need_review: lj_row.need_review === 1,
     author: lj_row.nickname || '佚名',
-    avatar: lj_row.avatar || './img/avatar1.jpg',
+    avatar: lj_fix_img(lj_row.avatar) || '/img/avatar1.jpg',
     likeNum: lj_like_num(lj_row.id),
     createTime: lj_row.create_time ? new Date(lj_row.create_time).toISOString() : new Date().toISOString()
   };
@@ -284,7 +288,7 @@ exports.lj_create = async (req, res) => {
       tags: lj_tags,
       category: lj_note.category,
       author: '林大宝😈',
-      avatar: './img/avatar_mine.jpg',
+      avatar: '/img/avatar_mine.jpg',
       likeNum: lj_like_num(lj_result.insertId),
       createTime: new Date().toISOString()
     };

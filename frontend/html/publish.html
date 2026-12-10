@@ -5,10 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>发布笔记｜仿小红书</title>
-    <link rel="stylesheet" href="./font/iconfont.css">
-    <link rel="stylesheet" href="lj_common.css">
-    <link rel="stylesheet" href="lj_publish.css">
-    <link rel="stylesheet" href="lj_pages.css">
+    <link rel="stylesheet" href="../font/iconfont.css">
+    <link rel="stylesheet" href="../css/lj_common.css">
+    <link rel="stylesheet" href="../css/lj_publish.css">
+    <link rel="stylesheet" href="../css/lj_pages.css">
+    <!--登录校验：未登录自动跳登录页，登录成功后回跳本页-->
+    <script src="../js/lj_auth_ui.js"></script>
+    <script>try { lj_guard(); } catch (lj_err) {}</script>
 </head>
 <body class="lj_pub_body">
 
@@ -118,11 +121,11 @@
     <!-- 轻提示 -->
     <div class="lj_pub_toast" id="lj_pub_toast"></div>
 
-    <script src="lj_publish.js"></script>
+    <script src="../js/lj_publish.js"></script>
 
     <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
     <footer class="lj_pg_footer" id="lj_footer"></footer>
-    <script src="lj_pages.js"></script>
+    <script src="../js/lj_pages.js"></script>
     <script>
     /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
     (function () {

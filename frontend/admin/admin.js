@@ -115,7 +115,7 @@
             }).join('') +
             '<div class="lj_admin_side_bottom">' +
             '当前：' + (ljAdmin().nickname || '管理员') + '<br>' +
-            '<a href="../index.html" target="_blank">打开前台首页 ↗</a><br>' +
+            '<a href="../html/index.html" target="_blank">打开前台首页 ↗</a><br>' +
             '<a href="#" id="lj_admin_logout">退出登录</a>' +
             '</div>';
 

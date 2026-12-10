@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>笔记详情｜仿小红书</title>
     <!--本地字体图标-->
-    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="../font/iconfont.css">
     <!--公共样式 + 详情页专属样式-->
-    <link rel="stylesheet" href="lj_common.css">
-    <link rel="stylesheet" href="lj_detail.css">
-    <link rel="stylesheet" href="lj_pages.css">
+    <link rel="stylesheet" href="../css/lj_common.css">
+    <link rel="stylesheet" href="../css/lj_detail.css">
+    <link rel="stylesheet" href="../css/lj_pages.css">
 </head>
 <body>
     <!--加载中 / 失败提示-->
@@ -20,7 +20,7 @@
     <header class="lj_detail_header" id="lj_detail_header" style="display:none;">
         <span class="lj_detail_back" id="lj_detail_back">←</span>
         <div class="lj_detail_user">
-            <img id="lj_detail_avatar" src="./img/avatar1.jpg" alt="头像">
+            <img id="lj_detail_avatar" src="../img/avatar1.jpg" alt="头像">
             <span id="lj_detail_nickname">加载中…</span>
         </div>
         <button class="lj_detail_follow" id="lj_detail_follow">关注</button>
@@ -70,11 +70,13 @@
         </div>
     </div>
 
-    <script src="lj_detail.js"></script>
+    <!--登录态工具：详情页本身公开，点赞/收藏/关注/评论时再判断-->
+    <script src="../js/lj_auth_ui.js"></script>
+    <script src="../js/lj_detail.js"></script>
 
     <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
     <footer class="lj_pg_footer" id="lj_footer"></footer>
-    <script src="lj_pages.js"></script>
+    <script src="../js/lj_pages.js"></script>
     <script>
     /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
     (function () {

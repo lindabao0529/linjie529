@@ -5,12 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>设置｜仿小红书</title>
-    <link rel="stylesheet" href="./font/iconfont.css">
-    <link rel="stylesheet" href="lj_common.css">
-    <link rel="stylesheet" href="lj_settings.css">
+    <link rel="stylesheet" href="../font/iconfont.css">
+    <link rel="stylesheet" href="../css/lj_common.css">
+    <link rel="stylesheet" href="../css/lj_settings.css">
     <!--本地 SVG 图标样式（图标符号由 body 末尾的 lj_icons.js 注入）-->
-    <link rel="stylesheet" href="lj_icons.css">
-    <link rel="stylesheet" href="lj_pages.css">
+    <link rel="stylesheet" href="../css/lj_icons.css">
+    <link rel="stylesheet" href="../css/lj_pages.css">
+    <!--登录校验：未登录自动跳登录页，登录成功后回跳本页-->
+    <script src="../js/lj_auth_ui.js"></script>
+    <script>try { lj_guard(); } catch (lj_err) {}</script>
 </head>
 <body>
     <!--页头：左 < 返回 + 居中标题-->
@@ -62,7 +65,7 @@
     <div class="lj_toast" id="lj_toast"></div>
 
     <!--本地 SVG 图标雪碧图（必须在页面元素之后引入）-->
-    <script src="lj_icons.js"></script>
+    <script src="../js/lj_icons.js"></script>
 
     <script>
         // ===== toast 轻提示 =====
@@ -91,18 +94,19 @@
             location.href = 'login.html';
         };
 
-        // 退出登录：清空 localStorage 里的 token 并跳登录引导页
+        // 退出登录：清空本地登录态，回到首页继续浏览（不跳登录页）
         document.getElementById('lj_set_logout').onclick = function () {
             localStorage.removeItem('lj_token');
-            console.log('退出登录：已清除 lj_token');
+            localStorage.removeItem('lj_user');
+            console.log('退出登录：已清除 lj_token 与 lj_user');
             lj_toast('已退出登录');
-            setTimeout(function () { location.href = 'login.html'; }, 800);
+            setTimeout(function () { location.href = 'index.html'; }, 800);
         };
     </script>
 
     <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
     <footer class="lj_pg_footer" id="lj_footer"></footer>
-    <script src="lj_pages.js"></script>
+    <script src="../js/lj_pages.js"></script>
     <script>
     /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
     (function () {

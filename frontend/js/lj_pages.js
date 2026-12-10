@@ -68,7 +68,7 @@
 
     /* ---------- 4. 卡片 HTML ---------- */
     function lj_card_html(lj_note) {
-        var lj_img = lj_note.img || './img/note1.jpg';
+        var lj_img = lj_note.img || '../img/note1.jpg';
         if (lj_img.charAt(0) === '/') lj_img = LJ_API + lj_img;
         return ''
             + '<div class="lj_pg_card" onclick="location.href=\'detail.html?id=' + lj_note.id + '\'">'
@@ -76,7 +76,7 @@
             + '  <div class="lj_pg_card_body">'
             + '    <div class="lj_pg_card_title">' + lj_esc(lj_note.title) + '</div>'
             + '    <div class="lj_pg_card_meta">'
-            + '      <img class="lj_pg_card_avatar" src="' + lj_esc(lj_note.avatar || './img/avatar1.jpg') + '" alt="头像">'
+            + '      <img class="lj_pg_card_avatar" src="' + lj_esc(lj_note.avatar || '../img/avatar1.jpg') + '" alt="头像">'
             + '      <span>' + lj_esc(lj_note.author) + '</span>'
             + '      <span class="lj_pg_card_like">♡ ' + (lj_note.likeNum || 0) + '</span>'
             + '    </div>'

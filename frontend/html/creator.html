@@ -6,9 +6,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>创作者中心｜仿小红书</title>
-    <link rel="stylesheet" href="lj_icons.css">
-    <link rel="stylesheet" href="lj_creator.css">
-    <link rel="stylesheet" href="lj_pages.css">
+    <link rel="stylesheet" href="../css/lj_icons.css">
+    <link rel="stylesheet" href="../css/lj_creator.css">
+    <link rel="stylesheet" href="../css/lj_pages.css">
+    <!--登录校验：未登录自动跳登录页，登录成功后回跳本页-->
+    <script src="../js/lj_auth_ui.js"></script>
+    <script>try { lj_guard(); } catch (lj_err) {}</script>
 </head>
 
 <body>
@@ -38,7 +41,7 @@
                 <div class="lj_cr_fans" id="lj_cr_fans">粉丝 <b>0</b> / 500</div>
                 <div class="lj_cr_bar"><span id="lj_cr_bar_in" style="width:6%"></span></div>
             </div>
-            <img class="lj_cr_sprout" src="./img/lj_sprout.png" alt="创作者小助手">
+            <img class="lj_cr_sprout" src="../img/lj_sprout.png" alt="创作者小助手">
         </section>
 
         <!--新任务卡-->
@@ -140,7 +143,7 @@
         <div class="lj_cr_empty" id="lj_cr_empty" style="display:none"></div>
     </main>
 
-    <script src="lj_icons.js"></script>
+    <script src="../js/lj_icons.js"></script>
     <script>
         /* 接口前缀：直接用 file:// 打开时才需要补全主机地址 */
         const LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
@@ -304,7 +307,7 @@
 
     <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
     <footer class="lj_pg_footer" id="lj_footer"></footer>
-    <script src="lj_pages.js"></script>
+    <script src="../js/lj_pages.js"></script>
     <script>
     /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
     (function () {

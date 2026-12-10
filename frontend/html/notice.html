@@ -6,10 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>通知｜仿小红书</title>
     <!--本地字体图标-->
-    <link rel="stylesheet" href="./font/iconfont.css">
+    <link rel="stylesheet" href="../font/iconfont.css">
     <!--公共样式 + 通知页专属样式-->
-    <link rel="stylesheet" href="lj_common.css">
-    <link rel="stylesheet" href="lj_notice.css">
+    <link rel="stylesheet" href="../css/lj_common.css">
+    <link rel="stylesheet" href="../css/lj_notice.css">
+    <!--登录校验：未登录自动跳登录页，登录成功后回跳本页-->
+    <script src="../js/lj_auth_ui.js"></script>
+    <script>try { lj_guard(); } catch (lj_err) {}</script>
 </head>
 <body>
     <!--页头：左 < 返回 + 居中标题-->

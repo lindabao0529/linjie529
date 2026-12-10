@@ -133,9 +133,9 @@ fetch(lj_detail_url)
 
 function lj_load_comments() {
   const lj_comments = [
-    { name: '小鹿乱撞', avatar: './img/avatar2.jpg', text: '收藏了！周末就去试试，求一个详细地址～' },
-    { name: '爱吃芋泥的猫', avatar: './img/avatar3.jpg', text: '真的绝绝子，上一次去的时候人也好多，建议早点去排队！' },
-    { name: '大连本地宝', avatar: './img/avatar1.jpg', text: '这篇写得太全了，转发给我闺蜜一起冲！' }
+    { name: '小鹿乱撞', avatar: '../img/avatar2.jpg', text: '收藏了！周末就去试试，求一个详细地址～' },
+    { name: '爱吃芋泥的猫', avatar: '../img/avatar3.jpg', text: '真的绝绝子，上一次去的时候人也好多，建议早点去排队！' },
+    { name: '大连本地宝', avatar: '../img/avatar1.jpg', text: '这篇写得太全了，转发给我闺蜜一起冲！' }
   ];
   const lj_html = lj_comments.map(function (c) {
     return '<div class="lj_comment_item">'
@@ -150,6 +150,7 @@ function lj_load_comments() {
 
 // 底部输入栏回车发送评论：追加到评论列表最上面
 function lj_send_comment() {
+  if (!lj_require_login()) return;
   const lj_input = document.getElementById('lj_comment_input');
   const lj_text = lj_input.value.trim();
   if (!lj_text) return;
@@ -172,10 +173,22 @@ document.getElementById('lj_comment_input').addEventListener('keydown', function
   if (e.key === 'Enter') lj_send_comment();
 });
 
+// ===== 登录拦截：浏览不受限，点赞/收藏/关注/评论需要登录 =====
+
+function lj_require_login() {
+  if (window.LJ_AUTH && LJ_AUTH.isLogin()) return true;
+  if (window.LJ_AUTH) {
+    LJ_AUTH.toast('登录后才能操作');
+    setTimeout(function () { LJ_AUTH.needLogin(); }, 800);
+  }
+  return false;
+}
+
 // ===== 点赞 / 收藏（状态存 localStorage）=====
 
 document.getElementById('lj_action_like').onclick = function () {
   if (!lj_note_id) return;
+  if (!lj_require_login()) return;
   const lj_liked = lj_get_storage('lj_like_' + lj_note_id) === '1';
   lj_set_storage('lj_like_' + lj_note_id, lj_liked ? null : '1');
   const lj_num_el = document.getElementById('lj_like_num');
@@ -187,6 +200,7 @@ document.getElementById('lj_action_like').onclick = function () {
 
 document.getElementById('lj_action_collect').onclick = function () {
   if (!lj_note_id) return;
+  if (!lj_require_login()) return;
   const lj_collected = lj_get_storage('lj_collect_' + lj_note_id) === '1';
   lj_set_storage('lj_collect_' + lj_note_id, lj_collected ? null : '1');
   const lj_num_el = document.getElementById('lj_collect_num');
@@ -198,6 +212,7 @@ document.getElementById('lj_action_collect').onclick = function () {
 
 // 关注按钮：关注 ↔ 已关注
 document.getElementById('lj_detail_follow').onclick = function () {
+  if (!lj_require_login()) return;
   const lj_on = this.classList.toggle('lj_followed');
   this.textContent = lj_on ? '已关注' : '关注';
 };

@@ -23,8 +23,14 @@ app.use((req, res, next) => {
 });
 
 // 托管前端静态资源（frontend 目录）与用户上传图片（backend/data/uploads → /uploads/xxx.jpg）
+// 页面在 frontend/html、样式在 frontend/css、脚本在 frontend/js，均由本静态托管提供服务
 app.use('/uploads', express.static(path.join(__dirname, 'data', 'uploads')));
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
+
+// 根路径重定向到首页（首页位于 frontend/html 子目录）
+app.get('/', (req, res) => {
+  res.redirect('/html/index.html');
+});
 
 // 提示词记录文件（项目根目录）：单独提供访问，答辩演示用；/backend 与 .env 拦截已在上一步处理
 app.get('/linjie_prompt.md', (req, res) => {
