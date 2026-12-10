@@ -40,3 +40,39 @@
     console.warn('[离线提示] ' + el.textContent);
   };
 })();
+
+/**
+ * Service Worker 注册（四个页面通用）
+ * 说明：早期版本注册的是 ../sw.js，浏览器长期不更新旧脚本，导致改了文件却一直是旧页面。
+ *      这里改为「先注销除 sw-v2.js 之外的所有注册，再注册 sw-v2.js」，
+ *      浏览器把换名的脚本当作全新 Service Worker，必定重新安装并接管页面。
+ */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol === 'file:') return;
+
+  var lj_reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (lj_reloaded) return;
+    lj_reloaded = true;
+    location.reload();
+  });
+
+  navigator.serviceWorker.getRegistrations().then(function (lj_regs) {
+    return Promise.all(lj_regs.map(function (lj_r) {
+      var lj_url = (lj_r.active && lj_r.active.scriptURL) || (lj_r.installing && lj_r.installing.scriptURL) || '';
+      if (lj_url.indexOf('sw-v2.js') === -1) {
+        console.log('注销旧版离线缓存：' + lj_url);
+        return lj_r.unregister();
+      }
+      return null;
+    }));
+  }).then(function () {
+    return navigator.serviceWorker.register('../sw-v2.js', { updateViaCache: 'none' });
+  }).then(function (reg) {
+    console.log('离线缓存已注册，作用域：' + reg.scope);
+    reg.update();
+  }).catch(function (err) {
+    console.warn('离线缓存注册失败：', err);
+  });
+})();

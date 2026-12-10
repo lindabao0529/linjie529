@@ -15,6 +15,15 @@ app.use(cors());
 
 // 托管前端静态资源（frontend 目录）
 app.use('/uploads', express.static(path.join(__dirname, 'data', 'uploads')));
+
+// 页面与脚本不做强缓存：改完文件刷新即生效，避免浏览器拿旧副本
+app.use((req, res, next) => {
+  if (/\.(html|js)$/i.test(req.path) || req.path === '/') {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  }
+  next();
+});
+
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // 根路径重定向到首页

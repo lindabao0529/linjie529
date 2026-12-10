@@ -25,6 +25,15 @@ app.use((req, res, next) => {
 // 托管前端静态资源（frontend 目录）与用户上传图片（backend/data/uploads → /uploads/xxx.jpg）
 // 页面在 frontend/html、样式在 frontend/css、脚本在 frontend/js，均由本静态托管提供服务
 app.use('/uploads', express.static(path.join(__dirname, 'data', 'uploads')));
+
+// 页面与脚本不做强缓存：改完文件刷新即生效，避免浏览器拿旧副本
+app.use((req, res, next) => {
+  if (/\.(html|js)$/i.test(req.path) || req.path === '/') {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  }
+  next();
+});
+
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // 根路径重定向到首页（首页位于 frontend/html 子目录）

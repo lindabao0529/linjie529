@@ -414,25 +414,7 @@
     })();
     </script>
     <script>
-    /*Service Worker：注册离线缓存，服务器停止后同一个地址仍能从浏览器缓存打开*/
-    (function () {
-        if (!('serviceWorker' in navigator)) return;
-        if (location.protocol === 'file:') return;   /*file:// 协议下浏览器不允许注册，直接跳过*/
-        var lj_reloaded = false;
-        /*新版本接管后自动刷新一次，保证立刻用上新缓存*/
-        navigator.serviceWorker.addEventListener('controllerchange', function () {
-            if (lj_reloaded) return;
-            lj_reloaded = true;
-            location.reload();
-        });
-        /*updateViaCache:none —— 每次都去服务器拉最新的 sw.js，不吃浏览器缓存*/
-        navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).then(function (reg) {
-            console.log('离线缓存已注册，作用域：' + reg.scope);
-            reg.update();
-        }).catch(function (err) {
-            console.warn('离线缓存注册失败：', err);
-        });
-    })();
+    /*Service Worker 的注册已统一放在 ../js/lj_offline.js 里，四个页面共用一套逻辑*/
     </script>
 </body>
 </html>
