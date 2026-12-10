@@ -71,7 +71,7 @@ function lj_hide_tip() {
 function lj_render_detail(lj_note) {
   console.log('详情接口返回：', lj_note);
 
-  document.getElementById('lj_detail_avatar').src = lj_note.avatar;
+  document.getElementById('lj_detail_avatar').src = lj_img_url(lj_note.avatar);
   document.getElementById('lj_detail_nickname').textContent = lj_note.author;
   // 先恢复透明度再赋值，防止上次 onerror 留下的 0.2 透明度导致图片发灰
   const lj_img_el = document.getElementById('lj_detail_img');
@@ -156,7 +156,7 @@ function lj_send_comment() {
   if (!lj_text) return;
   const lj_item = document.createElement('div');
   lj_item.className = 'lj_comment_item';
-  lj_item.innerHTML = '<img src="./img/avatar_mine.jpg" alt="头像">'
+  lj_item.innerHTML = '<img src="../img/avatar_mine.jpg" alt="头像">'
     + '<div class="lj_comment_body">'
     + '<p class="lj_comment_name">林大宝😈</p>'
     + '<p class="lj_comment_text"></p>'
