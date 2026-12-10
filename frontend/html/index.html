@@ -253,6 +253,7 @@
             .catch(err => {
                 console.error("首页接口失败，使用内置数据：", err);
                 renderCard(mockData);
+                if (window.lj_offline_tip) lj_offline_tip('接口未连接 · 当前为本地示例数据');
             });
     }
 
@@ -403,6 +404,7 @@
     <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
     <footer class="lj_pg_footer" id="lj_footer"></footer>
     <script src="../js/lj_pages.js"></script>
+    <script src="../js/lj_offline.js"></script>
     <script>
     /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
     (function () {
@@ -416,8 +418,17 @@
     (function () {
         if (!('serviceWorker' in navigator)) return;
         if (location.protocol === 'file:') return;   /*file:// 协议下浏览器不允许注册，直接跳过*/
-        navigator.serviceWorker.register('../sw.js').then(function (reg) {
+        var lj_reloaded = false;
+        /*新版本接管后自动刷新一次，保证立刻用上新缓存*/
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (lj_reloaded) return;
+            lj_reloaded = true;
+            location.reload();
+        });
+        /*updateViaCache:none —— 每次都去服务器拉最新的 sw.js，不吃浏览器缓存*/
+        navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).then(function (reg) {
             console.log('离线缓存已注册，作用域：' + reg.scope);
+            reg.update();
         }).catch(function (err) {
             console.warn('离线缓存注册失败：', err);
         });

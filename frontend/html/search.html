@@ -219,6 +219,7 @@
 
 <!--公共脚本先加载：搜索失败时要用 lj_lib.demo_list 出本地示例数据-->
 <script src="../js/lj_pages.js"></script>
+<script src="../js/lj_offline.js"></script>
 
 <script>
 /*
@@ -425,7 +426,7 @@ function lj_do_search(lj_kw, lj_append) {
         .catch(function (lj_err) {
             LJ_STATE.loading = false;
             console.error('搜索接口失败，改用本地示例数据：', lj_err);
-            /*接口不可用（静态托管、后端未启动、断网）：用本地示例数据匹配关键词，页面照常出结果*/
+            /*接口不可用（静态托管、后端未启动、断网）：用本地示例数据匹配关键词*/
             const lj_demo = (window.lj_lib && lj_lib.demo_list)
                 ? lj_lib.demo_list({ keyword: LJ_STATE.kw, page: LJ_STATE.page, pageSize: LJ_STATE.pageSize })
                 : { list: [], total: 0, totalPage: 1 };
@@ -437,11 +438,16 @@ function lj_do_search(lj_kw, lj_append) {
             if (lj_demo.list.length) {
                 lj_el.empty.style.display = 'none';
                 lj_render_list(lj_demo.list, lj_append);
-                lj_lib.toast('未连上服务器，当前为本地示例数据');
+                lj_lib.toast('接口未连接，以下为本地示例数据');
+                if (window.lj_offline_tip) lj_offline_tip('接口未连接 · 当前为本地示例数据');
             } else if (!lj_append) {
+                /*接口失败且示例数据也没有匹配项：明确告知是接口问题，而不是「搜不到」*/
                 lj_el.empty.style.display = 'block';
-                lj_el.empty.querySelector('.lj_result_empty_t').textContent = '没有找到「' + LJ_STATE.kw + '」相关内容';
-                lj_el.empty.querySelector('.lj_result_empty_s').textContent = '换个关键词再试试，比如：美甲、旅行';
+                lj_el.empty.querySelector('.lj_result_empty_t').textContent = '接口连接失败，无法获取搜索结果';
+                lj_el.empty.querySelector('.lj_result_empty_s').textContent =
+                    '本地后端服务未启动（node server.js），当前只能检索本地示例数据，其中没有「'
+                    + LJ_STATE.kw + '」相关内容';
+                if (window.lj_offline_tip) lj_offline_tip('接口连接失败');
             }
         });
 }

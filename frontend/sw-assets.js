@@ -65,6 +65,7 @@ const LJ_ASSETS = [
   "/js/lj_detail.js",
   "/js/lj_drawer.js",
   "/js/lj_icons.js",
+  "/js/lj_offline.js",
   "/js/lj_pages.js",
   "/js/lj_publish.js",
 ];

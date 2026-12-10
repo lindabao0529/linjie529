@@ -243,9 +243,16 @@
                     ljRender();
                 })
                 .catch(function (ljErr) {
-                    console.error('笔记加载失败', ljErr);
-                    document.getElementById('lj_cr_empty').style.display = 'block';
-                    document.getElementById('lj_cr_empty').textContent = '数据加载失败，请确认后端已启动';
+                    /* 接口不可用（后端未启动 / 断网 / 静态托管）：用本地示例数据照常渲染 */
+                    console.error('笔记加载失败，改用本地示例数据：', ljErr);
+                    ljAllNotes = (window.lj_lib && lj_lib.demo_list)
+                        ? lj_lib.demo_list({ page: 1, pageSize: 50 }).list
+                        : [];
+                    document.getElementById('lj_cr_like').textContent =
+                        ljAllNotes.reduce(function (ljAcc, ljItem) { return ljAcc + (Number(ljItem.likeNum) || 0); }, 0);
+                    document.getElementById('lj_cr_view').textContent = 0;
+                    ljRender();
+                    ljTip('未连上服务器，当前为本地示例数据');
                 });
         }
 

@@ -112,7 +112,67 @@ function lj_render_detail(lj_note) {
 // ===== 接口不可用时的本地兜底数据 =====
 // 场景：GitHub Pages 等纯静态环境、后端未启动、断网。
 // 目的：页面结构照常展示，而不是只剩一行"加载失败"。
-const LJ_FALLBACK_NOTE = {
+// 按 id 配了 4 条种子笔记的写死副本，离线时不同 id 显示不同内容，更接近真实浏览效果
+const LJ_FALLBACK_NOTES = {
+  '1': {
+    id: '1',
+    title: '每天打开ipad跟选妃一样',
+    content: '每天打开ipad跟选妃一样，壁纸挑来挑去，桌面整理得比人都精致。\n'
+      + '配件也配了一整套：笔、保护壳、类纸膜，学习生产力拉满。\n'
+      + '分享给大家我的桌面布局思路，照着摆就行。',
+    img: '../img/note1.jpg',
+    avatar: '../img/avatar1.jpg',
+    author: '木木',
+    tags: ['iPad', '桌面整理', '生产力'],
+    category: '其他',
+    likeNum: 917,
+    createTime: '2026-12-02T09:00:00'
+  },
+  '2': {
+    id: '2',
+    title: '难怪大家都不注销校园卡。。。',
+    content: '难怪大家都不注销校园卡，食堂、澡堂、机房全靠它，毕业了还能打折。\n'
+      + '整理了一波校园卡的隐藏福利，新生真的别急着注销。',
+    img: '../img/note2.jpg',
+    avatar: '../img/avatar2.jpg',
+    author: '怪我太天真',
+    tags: ['校园', '校园卡', '新生'],
+    category: '校园',
+    likeNum: 980,
+    createTime: '2026-12-03T09:00:00'
+  },
+  '3': {
+    id: '3',
+    title: '泡泡玛特招聘岗位',
+    content: '泡泡玛特招聘岗位，综合月薪6000-8000元，五险二金福利齐全。\n'
+      + '岗位涵盖文员、内勤、网络安全等，应届生也能投！\n'
+      + '报名地点覆盖佛山、深圳、北京、上海等城市。',
+    img: '../img/note3.jpg',
+    avatar: '../img/avatar3.jpg',
+    author: '小米求职',
+    tags: ['#求职', '#校招', '#泡泡玛特'],
+    category: '校园',
+    likeNum: 201,
+    createTime: '2026-12-04T09:00:00'
+  },
+  '4': {
+    id: '4',
+    title: '🔥做的好喜欢这次的美甲',
+    content: '做的好喜欢这次的美甲，短甲星人放心冲。\n'
+      + '款式是奶咖色打底加猫眼，光下会流动，拍照特别出片。\n'
+      + '店里小姐姐手法也细，全程一个半小时搞定。',
+    img: '../img/note4.jpg',
+    avatar: '../img/avatar_mine.jpg',
+    author: '满一玛玛',
+    tags: ['美甲', '猫眼', '显白'],
+    category: '美妆',
+    likeNum: 1547,
+    createTime: '2026-12-05T09:00:00'
+  }
+};
+
+// id 不在上面映射里时（比如乱填的 id）使用的默认兜底笔记
+const LJ_DEFAULT_NOTE = {
   id: lj_note_id || '0',
   title: '短甲也能做的猫眼，显白又高级',
   content: '做了一款雾面猫眼，短甲也能撑起来，指甲短星人终于不用留长甲了。\n'
@@ -129,16 +189,17 @@ const LJ_FALLBACK_NOTE = {
 };
 
 const LJ_FALLBACK_RELATED = [
-  { id: '1', img: '../img/note1.jpg', title: '泡泡玛特招聘啦！薪资6k起', likeNum: 1868 },
-  { id: '2', img: '../img/note2.jpg', title: '秋冬显白奶咖色', likeNum: 1457 },
-  { id: '3', img: '../img/note3.jpg', title: '短甲也能做的猫眼', likeNum: 1320 },
-  { id: '4', img: '../img/note4.jpg', title: '早C晚A一个月记录', likeNum: 1183 }
+  { id: '1', img: '../img/note1.jpg', title: '每天打开ipad跟选妃一样', likeNum: 917 },
+  { id: '2', img: '../img/note2.jpg', title: '难怪大家都不注销校园卡。。。', likeNum: 980 },
+  { id: '3', img: '../img/note3.jpg', title: '泡泡玛特招聘岗位', likeNum: 201 },
+  { id: '4', img: '../img/note4.jpg', title: '🔥做的好喜欢这次的美甲', likeNum: 1547 }
 ];
 
 // 详情 + 评论 + 相关推荐全部用本地数据渲染
 function lj_render_fallback() {
-  console.warn('接口不可用，改用本地示例数据渲染详情页');
-  lj_render_detail(LJ_FALLBACK_NOTE);
+  console.warn('接口不可用，改用本地示例数据渲染详情页（id=' + lj_note_id + '）');
+  if (window.lj_offline_tip) lj_offline_tip('接口未连接 · 当前为本地示例数据');
+  lj_render_detail(LJ_FALLBACK_NOTES[lj_note_id] || LJ_DEFAULT_NOTE);
   lj_load_comments();
   lj_render_related_cards(LJ_FALLBACK_RELATED);
 }

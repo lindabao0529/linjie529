@@ -76,6 +76,25 @@
 // 接口前缀：用 file:// 直接打开页面时指向本地 8529 端口
 var LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
 
+/* 接口不可用（后端未启动 / 断网 / 静态托管）时使用的本地示例通知，字段结构与接口一致 */
+var LJ_FALLBACK_NOTICES = {
+    like: [
+        { id: 'fb_like_1', avatar: '../img/avatar2.jpg', text: '小鹿乱撞 赞了你的笔记', subText: '短甲也能做的猫眼，显白又高级', time: '3 小时前', noteId: 3, noteImg: '../img/note3.jpg' },
+        { id: 'fb_like_2', avatar: '../img/avatar3.jpg', text: '爱吃芋泥的猫 赞了你的笔记', subText: '早C晚A一个月记录', time: '昨天 20:15', noteId: 4, noteImg: '../img/note4.jpg' },
+        { id: 'fb_like_3', avatar: '../img/avatar1.jpg', text: '大连本地宝 收藏了你的笔记', subText: '泡泡玛特招聘啦！薪资6k起', time: '2 天前', noteId: 1, noteImg: '../img/note1.jpg' }
+    ],
+    follow: [
+        { id: 'fb_follow_1', avatar: '../img/avatar1.jpg', text: '木木 关注了你', subText: '快去回关，看看这个宝藏博主', time: '1 小时前' },
+        { id: 'fb_follow_2', avatar: '../img/avatar2.jpg', text: '怪我太天真 关注了你', time: '昨天 09:30' },
+        { id: 'fb_follow_3', avatar: '../img/avatar3.jpg', text: '小米求职 关注了你', time: '3 天前' }
+    ],
+    comment: [
+        { id: 'fb_comment_1', avatar: '../img/avatar2.jpg', text: '小鹿乱撞 评论了你的笔记', subText: '收藏了！周末就去试试，求一个详细地址～', time: '30 分钟前', noteId: 3, noteImg: '../img/note3.jpg' },
+        { id: 'fb_comment_2', avatar: '../img/avatar3.jpg', text: '爱吃芋泥的猫 回复了你', subText: '真的绝绝子，建议早点去排队！', time: '5 小时前', noteId: 4, noteImg: '../img/note4.jpg' },
+        { id: 'fb_comment_3', avatar: '../img/avatar1.jpg', text: '大连本地宝 评论了你的笔记', subText: '这篇写得太全了，转发给我闺蜜一起冲！', time: '1 天前', noteId: 1, noteImg: '../img/note1.jpg' }
+    ]
+};
+
 var LJ_TYPE_TEXT = {
     like: '赞和收藏',
     follow: '新增关注',
@@ -212,9 +231,10 @@ function lj_load(lj_type) {
             lj_render(lj_state.cache[lj_type]);
         })
         .catch(function (lj_err) {
-            document.getElementById('lj_nt_error_msg').textContent =
-                '请求 /api/lj_notices 失败：' + (lj_err.message || '未知错误');
-            lj_show_state('error');
+            console.error('通知接口失败，改用本地示例数据：', lj_err);
+            lj_state.cache[lj_type] = LJ_FALLBACK_NOTICES[lj_type] || [];
+            lj_render(lj_state.cache[lj_type]);
+            lj_toast('未连上服务器，当前为本地示例数据');
         });
 }
 
