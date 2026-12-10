@@ -359,7 +359,18 @@
             console.log('顶部 tab：' + name);
 
             if (idx === 0) {
-                //关注：本项目未做关注关系表，给出明确空状态
+                /*关注内容属于登录后可见：未登录先提示并跳登录页（登录后回首页）*/
+                if (!(window.lj_is_login && window.lj_is_login())) {
+                    if (window.lj_toast) window.lj_toast('未登录，请先登录后查看关注内容');
+                    /*高亮退回「发现」，避免停在关注却不给内容*/
+                    headTabs[1].classList.add('active');
+                    this.classList.remove('active');
+                    setTimeout(function () {
+                        location.href = 'login-phone.html?redirect=' + encodeURIComponent('index.html');
+                    }, 800);
+                    return;
+                }
+                //已登录但本项目未做关注关系表，给出明确空状态
                 renderCard([]);
                 document.getElementById('lj_empty_title').textContent = '还没有关注的博主';
                 lj_empty.style.display = 'block';
@@ -408,6 +419,7 @@
     <!--统一页脚：项目与版权信息，内容由 lj_pages.js 的 lj_lib.footer 渲染-->
     <footer class="lj_pg_footer" id="lj_footer"></footer>
     <script src="../js/lj_pages.js"></script>
+    <script src="../js/lj_auth_ui.js"></script>
     <script src="../js/lj_offline.js"></script>
     <script>
     /*页脚渲染：复用公共脚本 lj_pages.js，保证各页页脚一致*/
