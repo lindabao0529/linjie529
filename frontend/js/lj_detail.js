@@ -109,10 +109,60 @@ function lj_render_detail(lj_note) {
   lj_hide_tip();
 }
 
+// ===== 接口不可用时的本地兜底数据 =====
+// 场景：GitHub Pages 等纯静态环境、后端未启动、断网。
+// 目的：页面结构照常展示，而不是只剩一行"加载失败"。
+const LJ_FALLBACK_NOTE = {
+  id: lj_note_id || '0',
+  title: '短甲也能做的猫眼，显白又高级',
+  content: '做了一款雾面猫眼，短甲也能撑起来，指甲短星人终于不用留长甲了。\n'
+    + '颜色选的是深蓝偏紫，光线下猫眼纹路会流动，拍照很出片。\n'
+    + '店里环境安静，小姐姐手法也细，整个过程大概一个半小时。\n'
+    + '位置在大连中山区，地铁二号线出来走五分钟就到。',
+  img: '../img/note1.jpg',
+  avatar: '../img/avatar_mine.jpg',
+  author: '林大宝😈',
+  tags: ['美妆', '短甲', '猫眼'],
+  category: '美妆',
+  likeNum: 1320,
+  createTime: '2026-12-02T09:00:00'
+};
+
+const LJ_FALLBACK_RELATED = [
+  { id: '1', img: '../img/note1.jpg', title: '泡泡玛特招聘啦！薪资6k起', likeNum: 1868 },
+  { id: '2', img: '../img/note2.jpg', title: '秋冬显白奶咖色', likeNum: 1457 },
+  { id: '3', img: '../img/note3.jpg', title: '短甲也能做的猫眼', likeNum: 1320 },
+  { id: '4', img: '../img/note4.jpg', title: '早C晚A一个月记录', likeNum: 1183 }
+];
+
+// 详情 + 评论 + 相关推荐全部用本地数据渲染
+function lj_render_fallback() {
+  console.warn('接口不可用，改用本地示例数据渲染详情页');
+  lj_render_detail(LJ_FALLBACK_NOTE);
+  lj_load_comments();
+  lj_render_related_cards(LJ_FALLBACK_RELATED);
+}
+
+// 相关推荐卡片：接口数据和兜底数据共用一套模板
+function lj_render_related_cards(lj_list) {
+  const lj_html = (lj_list || []).map(function (n) {
+    return '<div class="lj_rel_card" onclick="location.href=\'detail.html?id=' + n.id + '\'">'
+      + '<div class="lj_rel_card_img"><img src="' + lj_img_url(n.img) + '" alt="' + n.title + '" onerror="this.style.opacity=\'0.2\'"></div>'
+      + '<p class="lj_rel_card_title">' + n.title + '</p>'
+      + '<p class="lj_rel_card_like">♡ ' + n.likeNum + '</p>'
+      + '</div>';
+  }).join('');
+  document.getElementById('lj_rel_grid').innerHTML = lj_html;
+}
+
 // ===== 请求详情 =====
 
 fetch(lj_detail_url)
-  .then(function (r) { return r.json(); })
+  .then(function (r) {
+    // 静态托管时 /api 会返回 404 的 HTML，直接解析会抛错，这里显式拦住
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
   .then(function (res) {
     console.log('详情接口返回：', res);
     if (res.code === 0 && res.data) {
@@ -120,13 +170,13 @@ fetch(lj_detail_url)
       lj_load_comments();
       lj_load_related(res.data);
     } else {
-      console.warn('详情接口业务失败：', res.msg);
-      lj_show_tip(res.msg || '笔记不存在');
+      console.warn('详情接口业务失败：' + res.msg + '，改用本地示例数据');
+      lj_render_fallback();
     }
   })
   .catch(function (lj_err) {
     console.error('详情接口请求失败：', lj_err);
-    lj_show_tip('加载失败，请确认后端已启动后刷新重试');
+    lj_render_fallback();
   });
 
 // ===== 评论区：3 条示例评论 =====
@@ -233,24 +283,26 @@ function lj_load_related(lj_cur) {
   const lj_list_url = LJ_API + '/api/lj_notes';
   console.log('发起请求：GET ' + lj_list_url + '（相关推荐）');
   fetch(lj_list_url)
-    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
     .then(function (res) {
       console.log('相关推荐（列表接口）返回：', res);
-      if (res.code !== 0 || !res.data || !res.data.list) return;
+      if (res.code !== 0 || !res.data || !res.data.list) {
+        lj_render_related_cards(LJ_FALLBACK_RELATED);
+        return;
+      }
       // 同分类优先，凑不够再用其它笔记补齐；排除当前笔记
       const lj_others = res.data.list.filter(function (n) { return n.id !== lj_cur.id; });
       const lj_same = lj_others.filter(function (n) { return n.category === lj_cur.category; });
       const lj_rel = lj_same.concat(lj_others.filter(function (n) { return lj_same.indexOf(n) === -1; })).slice(0, 4);
-      const lj_html = lj_rel.map(function (n) {
-        return '<div class="lj_rel_card" onclick="location.href=\'detail.html?id=' + n.id + '\'">'
-          + '<div class="lj_rel_card_img"><img src="' + lj_img_url(n.img) + '" alt="' + n.title + '" onerror="this.style.opacity=\'0.2\'"></div>'
-          + '<p class="lj_rel_card_title">' + n.title + '</p>'
-          + '<p class="lj_rel_card_like">♡ ' + n.likeNum + '</p>'
-          + '</div>';
-      }).join('');
-      document.getElementById('lj_rel_grid').innerHTML = lj_html;
+      lj_render_related_cards(lj_rel);
     })
-    .catch(function (lj_err) { console.error('相关推荐加载失败：', lj_err); });
+    .catch(function (lj_err) {
+      console.error('相关推荐加载失败：', lj_err);
+      lj_render_related_cards(LJ_FALLBACK_RELATED);
+    });
 }
 
 // 返回箭头：有历史就回退，否则回首页

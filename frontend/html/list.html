@@ -156,6 +156,14 @@
             console.log('列表渲染完成：' + lj_data.list.length + ' 条，第 ' + lj_state.page + ' 页');
         }
 
+        /* 兜底提示：只在第一次失败时提示一次，避免翻页反复弹 */
+        var lj_fallback_toasted = false;
+        function lj_toast_fallback() {
+            if (lj_fallback_toasted) return;
+            lj_fallback_toasted = true;
+            lj_lib.toast('未连上服务器，当前为本地示例数据');
+        }
+
         /* ========== 发起请求 ========== */
         function lj_load() {
             lj_loading.style.display = 'block';
@@ -170,10 +178,14 @@
             })
                 .then(lj_render)
                 .catch(function (lj_err) {
-                    console.error('列表请求失败：', lj_err);
-                    lj_loading.style.display = 'block';
-                    lj_loading.textContent = '接口请求失败，请确认后端已启动（node server.js）';
-                    lj_count.textContent = '';
+                    console.error('列表请求失败，改用本地示例数据：', lj_err);
+                    lj_render(lj_lib.demo_list({
+                        category: lj_state.cate,
+                        keyword: lj_state.keyword,
+                        page: lj_state.page,
+                        pageSize: LJ_PAGE_SIZE
+                    }));
+                    lj_toast_fallback();
                 });
         }
 

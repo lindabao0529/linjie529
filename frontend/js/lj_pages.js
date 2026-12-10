@@ -32,6 +32,39 @@
         console.log('[提示] ' + lj_msg);
     }
 
+    /* ---------- 1.5 接口不可用时的本地兜底数据 ---------- */
+    // 用于 GitHub Pages 等纯静态环境、后端未启动、断网：页面照常出内容，不空白
+    var LJ_DEMO_NOTES = [
+        { id: 1, title: '泡泡玛特招聘啦！薪资6k起', content: '大连门店招店员，五险一金，喜欢小玩具的可以冲', img: '../img/note1.jpg', avatar: '../img/avatar1.jpg', author: '小鹿乱撞', category: '校园', likeNum: 1868 },
+        { id: 2, title: '秋冬显白奶咖色', content: '短甲也能做，做完手白一个度，特别显气色', img: '../img/note2.jpg', avatar: '../img/avatar2.jpg', author: '是呀是只猫', category: '美妆', likeNum: 1457 },
+        { id: 3, title: '短甲也能做的猫眼', content: '雾面猫眼，光下流动，打理起来也省事', img: '../img/note3.jpg', avatar: '../img/avatar3.jpg', author: '爱吃芋泥的猫', category: '美妆', likeNum: 1320 },
+        { id: 4, title: '早C晚A一个月记录', content: '皮肤状态稳定了不少，洗脸都顺滑，附产品清单', img: '../img/note4.jpg', avatar: '../img/avatar1.jpg', author: '大连本地宝', category: '美妆', likeNum: 1183 },
+        { id: 5, title: '大连滨海路骑行路线', content: '从星海广场到老虎滩，全程大概两小时，风景很好', img: '../img/note1.jpg', avatar: '../img/avatar2.jpg', author: '林大宝', category: '旅行', likeNum: 964 },
+        { id: 6, title: '宿舍党十分钟早餐', content: '一个鸡蛋一杯燕麦，配点水果，简单又不饿', img: '../img/note2.jpg', avatar: '../img/avatar3.jpg', author: '猫猫不吃鱼', category: '校园', likeNum: 872 }
+    ];
+
+    // 按分类/关键词过滤 + 本地分页，返回结构和接口一致
+    function lj_demo_list(lj_opt) {
+        var lj_o = lj_opt || {};
+        var lj_cate = lj_o.category || '全部';
+        var lj_kw = lj_o.keyword || '';
+        var lj_filtered = LJ_DEMO_NOTES.filter(function (n) {
+            var lj_ok_cate = lj_cate === '全部' || n.category === lj_cate;
+            var lj_ok_kw = !lj_kw || (n.title + n.content + n.category).indexOf(lj_kw) >= 0;
+            return lj_ok_cate && lj_ok_kw;
+        });
+        var lj_size = lj_o.pageSize || 6;
+        var lj_page = lj_o.page || 1;
+        var lj_start = (lj_page - 1) * lj_size;
+        return {
+            list: lj_filtered.slice(lj_start, lj_start + lj_size),
+            total: lj_filtered.length,
+            page: lj_page,
+            pageSize: lj_size,
+            totalPage: Math.max(1, Math.ceil(lj_filtered.length / lj_size))
+        };
+    }
+
     /* ---------- 2. 请求笔记列表 ---------- */
     function lj_fetch_notes(lj_opt) {
         var lj_o = lj_opt || {};
@@ -49,7 +82,11 @@
         console.log('请求列表接口：' + lj_url);
 
         return fetch(lj_url)
-            .then(function (lj_r) { return lj_r.json(); })
+            .then(function (lj_r) {
+                // 静态托管下 /api 会返回 404 的 HTML，直接 json() 会抛错
+                if (!lj_r.ok) throw new Error('HTTP ' + lj_r.status);
+                return lj_r.json();
+            })
             .then(function (lj_res) {
                 if (lj_res.code !== 0) throw new Error(lj_res.msg || '接口返回失败');
                 return lj_res.data;
@@ -98,6 +135,7 @@
         api: LJ_API,
         toast: lj_toast,
         fetch_notes: lj_fetch_notes,
+        demo_list: lj_demo_list,
         card_html: lj_card_html,
         esc: lj_esc,
         footer: lj_footer
