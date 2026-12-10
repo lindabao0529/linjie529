@@ -7,7 +7,7 @@
  *           注意：改动前端代码后，把下面的 LJ_CACHE 版本号 +1，用户才会拿到新文件
  */
 
-const LJ_CACHE = 'lj_xhs_shell_v2';
+const LJ_CACHE = 'lj_xhs_shell_v3';
 
 // 引入自动生成的资源清单（css / js / img 共 67 个文件）
 importScripts('./sw-assets.js');
@@ -87,7 +87,8 @@ self.addEventListener('fetch', function (e) {
         }
         return res;
       }).catch(function () {
-        return caches.match(req).then(function (hit) {
+        // 忽略查询串匹配：detail.html?id=2 也能命中缓存的 detail.html
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
           if (hit) return hit;
           // 连缓存都没有时，给一个可读的提示页，避免浏览器自带的错误页
           return new Response(
@@ -108,7 +109,7 @@ self.addEventListener('fetch', function (e) {
 
   // 图片、字体等静态资源：缓存优先，命中直接返回
   e.respondWith(
-    caches.match(req).then(function (hit) {
+    caches.match(req, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
         if (res && res.ok) {
