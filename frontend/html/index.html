@@ -232,7 +232,11 @@
         lj_empty.style.display = "none";
 
         fetch(url)
-            .then(r => r.json())
+            .then(r => {
+                //接口未启用时返回 404，显式拦截，交给下面的 catch 走内置数据
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
             .then(res => {
                 console.log("接口返回：", res);
                 if (res.code === 0 && res.data && res.data.list && res.data.list.length) {

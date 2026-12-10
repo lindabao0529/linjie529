@@ -7,7 +7,7 @@
  *           注意：改动前端代码后，把下面的 LJ_CACHE 版本号 +1，用户才会拿到新文件
  */
 
-const LJ_CACHE = 'lj_xhs_shell_v10';
+const LJ_CACHE = 'lj_xhs_shell_v11';
 
 // 引入自动生成的资源清单（css / js / img 共 67 个文件）
 // 必须容错：服务器关闭时更新检查拿不到清单文件，若抛错会导致整个 SW 安装失败
@@ -121,9 +121,10 @@ self.addEventListener('fetch', function (e) {
   if (url.pathname.indexOf('/api/') === 0) return;
 
   if (lj_is_page(url, req)) {
-    // 网络优先：正常开发时永远拿最新文件；服务器停了就回退到缓存
+    // 网络优先，且 cache:'no-store' 强制绕过浏览器 HTTP 缓存，保证页面永远是最新文件；
+    // 服务器停了就走 catch 回退到缓存
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(LJ_CACHE).then(function (c) { c.put(req, copy); });
@@ -152,19 +153,20 @@ self.addEventListener('fetch', function (e) {
   }
 
   if (url.pathname.toLowerCase().endsWith('.css') || url.pathname.toLowerCase().endsWith('.js')) {
-    // 缓存优先 + 后台刷新：服务器停止时直接命中缓存（哪怕当初漏装，在线访问过一次就有）
+    // 网络优先：在线时永远拿最新脚本并刷新缓存；服务器停了才用缓存
     e.respondWith(
-      caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        const lj_net = fetch(req).then(function (res) {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(LJ_CACHE).then(function (c) { c.put(req, copy); });
-          }
+      fetch(req, { cache: 'no-store' }).then(function (res) {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(LJ_CACHE).then(function (c) { c.put(req, copy); });
           return res;
-        }).catch(function () { return null; });
-        if (hit) return hit;                 // 离线：直接用缓存
-        return lj_net.then(function (res) {  // 在线但缓存没有：等网络结果
-          return res || lj_empty_asset(url);
+        }
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+          return hit || lj_empty_asset(url);
+        });
+      }).catch(function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+          return hit || lj_empty_asset(url);   // 离线：用缓存；缓存也没有就返回同类型空内容
         });
       })
     );
