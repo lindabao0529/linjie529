@@ -289,7 +289,7 @@ document.getElementById('lj_comment_input').addEventListener('keydown', function
 function lj_require_login() {
   if (window.LJ_AUTH && LJ_AUTH.isLogin()) return true;
   if (window.LJ_AUTH) {
-    LJ_AUTH.toast('登录后才能操作');
+    LJ_AUTH.toast('未登录，请先登录后再操作');
     setTimeout(function () { LJ_AUTH.needLogin(); }, 800);
   }
   return false;

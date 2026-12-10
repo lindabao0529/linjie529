@@ -7,7 +7,7 @@
  *           注意：改动前端代码后，把下面的 LJ_CACHE 版本号 +1，用户才会拿到新文件
  */
 
-const LJ_CACHE = 'lj_xhs_shell_v8';
+const LJ_CACHE = 'lj_xhs_shell_v9';
 
 // 引入自动生成的资源清单（css / js / img 共 67 个文件）
 // 必须容错：服务器关闭时更新检查拿不到清单文件，若抛错会导致整个 SW 安装失败

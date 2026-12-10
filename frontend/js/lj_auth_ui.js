@@ -18,9 +18,33 @@
         try { return localStorage.getItem(LJ_TOKEN_KEY) || ''; } catch (lj_err) { return ''; }
     }
 
-    // 是否已登录（本地有令牌即视为已登录，真伪由后端校验）
+    // 解析令牌载荷（base64url 段转 JSON），结构不对返回 null
+    function lj_decode_payload(lj_t) {
+        try {
+            var lj_b64 = String(lj_t).split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+            while (lj_b64.length % 4) lj_b64 += '=';
+            return JSON.parse(decodeURIComponent(escape(atob(lj_b64))));
+        } catch (lj_err) {
+            return null;
+        }
+    }
+
+    // 是否已登录：本地有令牌、结构合法、且未过期；过期自动清掉登录态
     function lj_is_login() {
-        return !!lj_get_token();
+        var lj_t = lj_get_token();
+        if (!lj_t) return false;
+
+        var lj_p = lj_decode_payload(lj_t);
+        if (!lj_p) return false;                       // 令牌格式不对，按未登录处理
+
+        if (!lj_p.exp || lj_p.exp < Date.now()) {       // 已过期：清本地令牌与用户信息
+            try {
+                localStorage.removeItem(LJ_TOKEN_KEY);
+                localStorage.removeItem(LJ_USER_KEY);
+            } catch (lj_err) {}
+            return false;
+        }
+        return true;
     }
 
     // 生成带回跳地址的登录页链接
