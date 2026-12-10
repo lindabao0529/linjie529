@@ -32,6 +32,22 @@ app.get('/', (req, res) => {
   res.redirect('/html/index.html');
 });
 
+// 容错：目录重组前的老地址（/index.html、//index.html、/list.html 等）统一跳到 /html/ 下对应页面
+// 避免浏览器收藏夹、历史记录里的旧链接直接报 "Cannot GET /index.html"
+const LJ_PAGES = [
+  'index', 'list', 'detail', 'search', 'publish', 'mine', 'message',
+  'notice', 'settings', 'creator', 'favorites', 'login', 'login-phone',
+  'register', 'about'
+];
+app.get(/^\/(.+\.html)$/, (req, res, next) => {
+  // 先把重复斜杠折叠掉，再取文件名
+  const lj_page = req.path.replace(/\/+/g, '/').replace(/^\//, '');
+  if (lj_page.indexOf('/') !== -1) return next();          // 已经是 html/xxx.html，交给静态托管
+  const lj_name = lj_page.replace(/\.html$/i, '');
+  if (LJ_PAGES.indexOf(lj_name) === -1) return next();     // 不认识的页面，保持原有的 404
+  res.redirect(302, '/html/' + lj_page);
+});
+
 // 提示词记录文件（项目根目录）：单独提供访问，答辩演示用；/backend 与 .env 拦截已在上一步处理
 app.get('/linjie_prompt.md', (req, res) => {
   res.type('text/markdown; charset=utf-8');
