@@ -19,11 +19,12 @@
     el.textContent = lj_msg || '接口未连接 · 本地示例数据';
     el.style.cssText = [
       'position:fixed',
-      'right:8px',
-      'top:8px',
+      'left:50%',
+      'transform:translateX(-50%)',
+      'bottom:72px',            /* 放页面底部、底部导航栏上方，不挡顶部搜索和返回 */
       'z-index:99999',
-      'max-width:68%',
-      'padding:6px 12px',
+      'max-width:78%',
+      'padding:6px 14px',
       'border-radius:14px',
       'background:rgba(255,77,109,.94)',
       'color:#fff',
