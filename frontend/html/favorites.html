@@ -313,7 +313,7 @@ function lj_load() {
         })
         .catch(function (lj_err) {
             /* 接口不可用（后端未启动 / 断网 / 静态托管）：用本地示例数据按收藏 id 过滤后照常渲染 */
-            console.error('收藏接口失败，改用本地示例数据：', lj_err);
+            console.warn('收藏接口不可用，改用本地示例数据：', lj_err && lj_err.message ? lj_err.message : lj_err);
             lj_state.all = (window.lj_lib && lj_lib.demo_list)
                 ? lj_lib.demo_list({ page: 1, pageSize: 100 }).list
                 : [];

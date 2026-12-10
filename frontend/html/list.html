@@ -179,7 +179,7 @@
             })
                 .then(lj_render)
                 .catch(function (lj_err) {
-                    console.error('列表请求失败，改用本地示例数据：', lj_err);
+                    console.warn('列表接口不可用，改用本地示例数据：', lj_err && lj_err.message ? lj_err.message : lj_err);
                     lj_render(lj_lib.demo_list({
                         category: lj_state.cate,
                         keyword: lj_state.keyword,

@@ -236,7 +236,7 @@ fetch(lj_detail_url)
     }
   })
   .catch(function (lj_err) {
-    console.error('详情接口请求失败：', lj_err);
+    console.warn('详情接口不可用，改用本地示例数据：', lj_err && lj_err.message ? lj_err.message : lj_err);
     lj_render_fallback();
   });
 
@@ -361,7 +361,7 @@ function lj_load_related(lj_cur) {
       lj_render_related_cards(lj_rel);
     })
     .catch(function (lj_err) {
-      console.error('相关推荐加载失败：', lj_err);
+      console.warn('相关推荐加载失败：', lj_err && lj_err.message ? lj_err.message : lj_err);
       lj_render_related_cards(LJ_FALLBACK_RELATED);
     });
 }

@@ -231,7 +231,7 @@ function lj_load(lj_type) {
             lj_render(lj_state.cache[lj_type]);
         })
         .catch(function (lj_err) {
-            console.error('通知接口失败，改用本地示例数据：', lj_err);
+            console.warn('通知接口不可用，改用本地示例数据：', lj_err && lj_err.message ? lj_err.message : lj_err);
             lj_state.cache[lj_type] = LJ_FALLBACK_NOTICES[lj_type] || [];
             lj_render(lj_state.cache[lj_type]);
             lj_toast('未连上服务器，当前为本地示例数据');

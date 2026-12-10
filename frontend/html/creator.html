@@ -244,7 +244,7 @@
                 })
                 .catch(function (ljErr) {
                     /* 接口不可用（后端未启动 / 断网 / 静态托管）：用本地示例数据照常渲染 */
-                    console.error('笔记加载失败，改用本地示例数据：', ljErr);
+                    console.warn('笔记接口不可用，改用本地示例数据：', ljErr && ljErr.message ? ljErr.message : ljErr);
                     ljAllNotes = (window.lj_lib && lj_lib.demo_list)
                         ? lj_lib.demo_list({ page: 1, pageSize: 50 }).list
                         : [];

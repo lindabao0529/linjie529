@@ -251,11 +251,14 @@
                         (lj_cur_keyword ? "没有搜到「" + lj_cur_keyword + "」相关笔记" : "这个频道还没有笔记");
                     lj_empty.style.display = "block";
                 } else {
+                    /*接口返回业务失败（如静态演示模式）：用内置数据，并在页面底部给出提示*/
                     renderCard(mockData);
+                    lj_fade_in();
+                    if (window.lj_offline_tip) lj_offline_tip('接口未连接 · 当前为本地示例数据');
                 }
             })
             .catch(err => {
-                console.error("首页接口失败，使用内置数据：", err);
+                console.warn("首页接口不可用，已使用内置数据：", err && err.message ? err.message : err);
                 renderCard(mockData);
                 if (window.lj_offline_tip) lj_offline_tip('接口未连接 · 当前为本地示例数据');
             });

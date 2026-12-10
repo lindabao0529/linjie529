@@ -45,10 +45,12 @@ app.get(/^\/(.+\.html)$/, (req, res, next) => {
   res.redirect(302, '/html/' + lj_page);
 });
 
-// 接口位置：本模式不做业务处理，统一回 404 JSON，前端据此走本地兜底数据
+// 接口位置：本模式不做业务处理，统一回 200 + code:503，
+// 前端据 code 走本地兜底数据。这里不用 404，是因为浏览器会把 404 请求记成红色报错，
+// 演示时控制台会一片红，看起来像程序出错
 app.use('/api', (req, res) => {
-  res.status(404).json({
-    code: 404,
+  res.status(200).json({
+    code: 503,
     msg: '静态演示模式：接口未启用，前端使用本地示例数据',
     data: null
   });

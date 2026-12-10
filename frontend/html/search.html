@@ -433,7 +433,7 @@ function lj_do_search(lj_kw, lj_append) {
         })
         .catch(function (lj_err) {
             LJ_STATE.loading = false;
-            console.error('搜索接口不可用：', lj_err);
+            console.warn('搜索接口不可用：', lj_err && lj_err.message ? lj_err.message : lj_err);
 
             /*严格模式：搜索依赖接口，接口不通就不返回任何结果，
               明确告诉使用者"这是接口没连上"，而不是拿本地示例数据冒充搜索结果*/
