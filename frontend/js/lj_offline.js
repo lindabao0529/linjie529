@@ -72,6 +72,10 @@
   }).then(function (reg) {
     console.log('离线缓存已注册，作用域：' + reg.scope);
     reg.update();
+    return navigator.serviceWorker.ready;
+  }).then(function () {
+    var lj_c = navigator.serviceWorker.controller;
+    console.log('当前页面由 ' + (lj_c ? lj_c.scriptURL.split('/').pop() : '（尚无 Service Worker）') + ' 接管');
   }).catch(function (err) {
     console.warn('离线缓存注册失败：', err);
   });
