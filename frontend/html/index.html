@@ -213,6 +213,7 @@
     const lj_empty = document.getElementById("lj_empty");
     let lj_cur_cate = "全部";     //当前频道对应的分类
     let lj_cur_keyword = "";      //顶部「大连」等 tab 使用的关键词
+    let lj_api_down_until = 0;    //接口失败后的静默截止时间，避免反复请求刷出一堆连接错误
 
     /*
      * 按频道加载首页内容
@@ -220,6 +221,16 @@
      * 拿到数据后就地替换卡片，不跳转页面
      */
     function lj_load_feed(){
+        /*接口刚失败过（后端关闭），60 秒内不重复发请求：
+          避免每切一次频道就在控制台多出一条连接失败，页面直接用内置数据*/
+        if (lj_api_down_until && Date.now() < lj_api_down_until) {
+            document.getElementById("lj_card_wrap").classList.remove("lj_loading");
+            lj_empty.style.display = "none";
+            renderCard(mockData);
+            if (window.lj_offline_tip) lj_offline_tip('接口未连接 · 当前为本地示例数据');
+            return;
+        }
+
         const qs = [];
         if (lj_cur_cate && lj_cur_cate !== "全部") qs.push("category=" + encodeURIComponent(lj_cur_cate));
         if (lj_cur_keyword) qs.push("keyword=" + encodeURIComponent(lj_cur_keyword));
@@ -259,6 +270,7 @@
             })
             .catch(err => {
                 console.warn("首页接口不可用，已使用内置数据：", err && err.message ? err.message : err);
+                lj_api_down_until = Date.now() + 60000;   //记录失败，60 秒内不再重复请求
                 renderCard(mockData);
                 if (window.lj_offline_tip) lj_offline_tip('接口未连接 · 当前为本地示例数据');
             });

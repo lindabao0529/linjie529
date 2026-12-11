@@ -72,7 +72,18 @@
     return navigator.serviceWorker.register('../sw-v2.js', { updateViaCache: 'none' });
   }).then(function (reg) {
     console.log('离线缓存已注册，作用域：' + reg.scope);
-    reg.update();
+    /*检查更新时必须兜住：后端服务关闭时这次请求必然失败，
+      不 catch 会在控制台抛 Uncaught (in promise)，看着像严重错误*/
+    try {
+      var lj_upd = reg.update();
+      if (lj_upd && lj_upd.catch) {
+        lj_upd.catch(function () {
+          console.log('离线缓存暂时无法更新（后端未启动），继续使用已有缓存');
+        });
+      }
+    } catch (lj_e) {
+      console.log('离线缓存暂时无法更新（后端未启动），继续使用已有缓存');
+    }
     return navigator.serviceWorker.ready;
   }).then(function () {
     var lj_c = navigator.serviceWorker.controller;
