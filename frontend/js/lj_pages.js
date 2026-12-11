@@ -14,6 +14,9 @@
 
     /* 本地端口兜底：用 file:// 直接打开时也能请求到后端 */
     var LJ_API = window.location.protocol === 'file:' ? 'http://localhost:8529' : '';
+    /* 部署在 GitHub Pages / Gitee Pages 这类纯静态平台时没有 Node 后端，接口必然 404；
+       这里提前判定为无接口，页面直接用本地示例数据，不发请求，控制台就不会出现 404 */
+    var LJ_NO_API = /\.(github\.io|gitee\.io)$/i.test(location.hostname);
 
     /* ---------- 1. 轻提示 ---------- */
     var lj_timer = null;
@@ -79,6 +82,12 @@
         lj_qs.push('pageSize=' + (lj_o.pageSize || 9));
 
         var lj_url = LJ_API + '/api/lj_notes?' + lj_qs.join('&');
+
+        /* 纯静态托管环境没有后端，直接返回失败信号交给页面兜底，避免发请求产生 404 */
+        if (LJ_NO_API) {
+            return Promise.reject(new Error('静态托管环境无后端接口'));
+        }
+
         console.log('请求列表接口：' + lj_url);
 
         return fetch(lj_url)

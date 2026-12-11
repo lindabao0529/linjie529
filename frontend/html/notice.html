@@ -2,6 +2,7 @@
 <!--学号：24001010529 姓名：林洁 通知页 notice.html 时间：2026-12-08-->
 <html lang="zh-CN">
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>通知｜仿小红书</title>
@@ -75,6 +76,9 @@
 
 // 接口前缀：用 file:// 直接打开页面时指向本地 8529 端口
 var LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+/* 部署在 GitHub Pages / Gitee Pages 这类纯静态平台时没有 Node 后端，接口必然 404；
+   这里提前判定为无接口，页面直接用本地示例数据，不发请求，控制台就不会出现 404 */
+var LJ_NO_API = /\.(github\.io|gitee\.io)$/i.test(location.hostname);
 
 /* 接口不可用（后端未启动 / 断网 / 静态托管）时使用的本地示例通知，字段结构与接口一致 */
 var LJ_FALLBACK_NOTICES = {
@@ -221,6 +225,14 @@ function lj_load(lj_type) {
     }
 
     lj_show_state('loading');
+
+    /*纯静态托管环境没有后端：直接用本地示例数据，不发请求*/
+    if (LJ_NO_API) {
+        lj_state.cache[lj_type] = LJ_FALLBACK_NOTICES[lj_type] || [];
+        lj_render(lj_state.cache[lj_type]);
+        return;
+    }
+
     fetch(LJ_API + '/api/lj_notices?type=' + lj_type)
         .then(function (lj_res) { return lj_res.json(); })
         .then(function (lj_json) {

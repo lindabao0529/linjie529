@@ -3,6 +3,7 @@
 <html lang="zh-CN">
 
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>创作者中心｜仿小红书</title>
@@ -147,6 +148,9 @@
     <script>
         /* 接口前缀：直接用 file:// 打开时才需要补全主机地址 */
         const LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+        /* 部署在 GitHub Pages / Gitee Pages 这类纯静态平台时没有 Node 后端，接口必然 404；
+           这里提前判定为无接口，页面直接用本地示例数据，不发请求，控制台就不会出现 404 */
+        var LJ_NO_API = /\.(github\.io|gitee\.io)$/i.test(location.hostname);
 
         /* 页面缓存：一次请求拿全部笔记，切换分类时在前端过滤，避免反复请求 */
         let ljAllNotes = [];
@@ -226,6 +230,18 @@
 
         /* 拉取笔记列表：同时用于数据卡统计和底部瀑布流 */
         function ljLoadNotes() {
+            /*纯静态托管环境没有后端：直接用本地示例数据，不发请求*/
+            if (LJ_NO_API) {
+                ljAllNotes = (window.lj_lib && lj_lib.demo_list)
+                    ? lj_lib.demo_list({ page: 1, pageSize: 50 }).list
+                    : [];
+                document.getElementById('lj_cr_like').textContent =
+                    ljAllNotes.reduce(function (ljAcc, ljItem) { return ljAcc + (Number(ljItem.likeNum) || 0); }, 0);
+                document.getElementById('lj_cr_view').textContent = 0;
+                ljRender();
+                return;
+            }
+
             fetch(LJ_API + '/api/lj_notes?page=1&pageSize=50')
                 .then(function (ljRes) { return ljRes.json(); })
                 .then(function (ljRes) {

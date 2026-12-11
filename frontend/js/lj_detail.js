@@ -9,6 +9,9 @@
 // 详情接口地址由当前页面的 id 参数拼出来
 const lj_note_id = new URLSearchParams(location.search).get('id');
 const LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+/* 部署在 GitHub Pages / Gitee Pages 这类纯静态平台时没有 Node 后端，接口必然 404；
+   这里提前判定为无接口，页面直接用本地示例数据，不发请求，控制台就不会出现 404 */
+var LJ_NO_API = /\.(github\.io|gitee\.io)$/i.test(location.hostname);
 const lj_detail_url = LJ_API + '/api/lj_notes/detail?id=' + encodeURIComponent(lj_note_id || '');
 
 console.log('详情页参数：id =', lj_note_id);
@@ -218,27 +221,33 @@ function lj_render_related_cards(lj_list) {
 
 // ===== 请求详情 =====
 
-fetch(lj_detail_url)
-  .then(function (r) {
-    // 静态托管时 /api 会返回 404 的 HTML，直接解析会抛错，这里显式拦住
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  })
-  .then(function (res) {
-    console.log('详情接口返回：', res);
-    if (res.code === 0 && res.data) {
-      lj_render_detail(res.data);
-      lj_load_comments();
-      lj_load_related(res.data);
-    } else {
-      console.warn('详情接口业务失败：' + res.msg + '，改用本地示例数据');
+/*纯静态托管环境没有后端：直接渲染本地示例数据，不发请求*/
+if (LJ_NO_API) {
+  console.log('静态托管环境，详情页使用本地示例数据');
+  lj_render_fallback();
+} else {
+  fetch(lj_detail_url)
+    .then(function (r) {
+      // 后端返回异常状态码时显式拦住，避免拿错误页去解析
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (res) {
+      console.log('详情接口返回：', res);
+      if (res.code === 0 && res.data) {
+        lj_render_detail(res.data);
+        lj_load_comments();
+        lj_load_related(res.data);
+      } else {
+        console.warn('详情接口业务失败：' + res.msg + '，改用本地示例数据');
+        lj_render_fallback();
+      }
+    })
+    .catch(function (lj_err) {
+      console.warn('详情接口不可用，改用本地示例数据：', lj_err && lj_err.message ? lj_err.message : lj_err);
       lj_render_fallback();
-    }
-  })
-  .catch(function (lj_err) {
-    console.warn('详情接口不可用，改用本地示例数据：', lj_err && lj_err.message ? lj_err.message : lj_err);
-    lj_render_fallback();
-  });
+    });
+}
 
 // ===== 评论区：3 条示例评论 =====
 
@@ -342,6 +351,13 @@ document.getElementById('lj_action_share').onclick = function () {
 
 function lj_load_related(lj_cur) {
   const lj_list_url = LJ_API + '/api/lj_notes';
+
+  /*纯静态托管环境：相关推荐直接用本地数据，不发请求*/
+  if (LJ_NO_API) {
+    lj_render_related_cards(LJ_FALLBACK_RELATED);
+    return;
+  }
+
   console.log('发起请求：GET ' + lj_list_url + '（相关推荐）');
   fetch(lj_list_url)
     .then(function (r) {

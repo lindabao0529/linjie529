@@ -49,6 +49,9 @@ app.get(/^\/(.+\.html)$/, (req, res, next) => {
 // 前端据 code 走本地兜底数据。这里不用 404，是因为浏览器会把 404 请求记成红色报错，
 // 演示时控制台会一片红，看起来像程序出错
 app.use('/api', (req, res) => {
+  /*接口响应一律不缓存：否则浏览器会拿以前的成功响应顶替，看起来像接口还是通的*/
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.setHeader('Pragma', 'no-cache');
   res.status(200).json({
     code: 503,
     msg: '静态演示模式：接口未启用，前端使用本地示例数据',

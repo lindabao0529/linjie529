@@ -2,6 +2,7 @@
 <!--学号：24001010529 姓名：林洁 收藏页 favorites.html 时间：2026-12-08-->
 <html lang="zh-CN">
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>我的收藏｜仿小红书</title>
@@ -173,6 +174,12 @@
    ============================================================ */
 
 var LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+
+/* 部署在 GitHub Pages / Gitee Pages 这类纯静态平台时没有 Node 后端，接口必然 404；
+
+   这里提前判定为无接口，页面直接用本地示例数据，不发请求，控制台就不会出现 404 */
+
+var LJ_NO_API = /\.(github\.io|gitee\.io)$/i.test(location.hostname);
 var LJ_KEY_PREFIX = 'lj_collect_';
 
 var lj_state = {
@@ -301,6 +308,16 @@ function lj_load() {
     }
 
     lj_show_state('loading');
+
+    /*纯静态托管环境没有后端：直接用本地示例数据，不发请求*/
+    if (LJ_NO_API) {
+        lj_state.all = (window.lj_lib && lj_lib.demo_list)
+            ? lj_lib.demo_list({ page: 1, pageSize: 100 }).list
+            : [];
+        lj_render();
+        return;
+    }
+
     // pageSize 取大一些，一次取回全部笔记再按收藏 id 过滤
     fetch(LJ_API + '/api/lj_notes?page=1&pageSize=100')
         .then(function (lj_res) { return lj_res.json(); })

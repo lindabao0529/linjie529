@@ -31,6 +31,11 @@ app.use((req, res, next) => {
   if (/\.(html|js)$/i.test(req.path) || req.path === '/') {
     res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   }
+  // 接口响应一律不缓存，保证每次请求都真的打到后端
+  if (/^\/api\//.test(req.path)) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+  }
   next();
 });
 

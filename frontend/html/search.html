@@ -2,6 +2,7 @@
 <!--学号：24001010529 姓名：林洁 仿小红书搜索页 search.html-->
 <html lang="zh-CN">
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>搜索｜仿小红书</title>
@@ -231,6 +232,9 @@
 
 /*接口前缀：file: 协议下直连后端，http 下用同源*/
 const LJ_API = location.protocol === 'file:' ? 'http://localhost:8529' : '';
+/* 部署在 GitHub Pages / Gitee Pages 这类纯静态平台时没有 Node 后端，接口必然 404；
+   这里提前判定为无接口，页面直接用本地示例数据，不发请求，控制台就不会出现 404 */
+var LJ_NO_API = /\.(github\.io|gitee\.io)$/i.test(location.hostname);
 
 /*页面元素*/
 const lj_el = {
@@ -392,6 +396,25 @@ function lj_do_search(lj_kw, lj_append) {
 
     LJ_STATE.loading = true;
     lj_el.more.textContent = lj_append ? '加载中…' : '搜索中…';
+
+    /*纯静态托管（GitHub Pages 等）没有后端接口：不发请求，直接给出明确提示*/
+    if (LJ_NO_API) {
+        LJ_STATE.loading = false;
+        LJ_STATE.total = 0;
+        LJ_STATE.totalPage = 1;
+        lj_el.total.textContent = 0;
+        lj_el.more.style.display = 'none';
+        if (!lj_append) {
+            lj_el.grid.innerHTML = '';
+            lj_el.empty.style.display = 'block';
+            lj_el.empty.querySelector('.lj_result_empty_t').textContent = '接口未连接，无法搜索';
+            lj_el.empty.querySelector('.lj_result_empty_s').textContent =
+                '当前页面部署在静态托管平台上，没有 Node 后端服务，搜索需要连接 /api/lj_search 接口。'
+                + '请在本地运行 node server.js 后访问 http://localhost:8529';
+            if (window.lj_offline_tip) lj_offline_tip('接口未连接 · 无法搜索');
+        }
+        return;
+    }
     if (!lj_append) {
         lj_show_result(true);
     }
